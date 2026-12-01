@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多 Agent 编排器落地笔记：拆解与工程取舍 — Zhang Lei</title>
+  <meta name="description" content="先分清单 Harness 和跨 Harness 编排，再按能力注入、通信、容错、换模型交接四层做选型。">
+  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="wrap">
+<nav class="mini" aria-label="Site">
+  <a href="/" aria-label="Home"></a>
+  <a href="/work/" aria-label="Work"></a>
+  <a href="/resume/" aria-label="Resume"></a>
+  <a href="/blog" aria-label="Blog"></a>
+  <a href="/thoughts" aria-label="Thoughts"></a>
+  <a href="/products" aria-label="Products"></a>
+  <a href="/game/" aria-label="Games"></a>
+</nav>
+<main class="post" id="content">
+<p class="quiet"><time datetime="2026-12-02">Dec 2, 2026</time></p>
+<h1>多 Agent 编排器落地笔记：拆解与工程取舍</h1>
+<p class="quiet tags">编排器、Harness、工程取舍</p>
+<p>依据 Erwin（<a href="https://x.com/ErwinWu000">@ErwinWu000</a>）2026-11-30 的长文 <a href="https://x.com/ErwinWu000/status/2127418399672463751">How to Build a Multi-Agent Orchestrator from Scratch</a>。他拆的是 T3 Code 和 Orca：把 Claude Code 和 Codex 放到一张桌上之后，要处理四件紧挨着的系统工程问题。下面按落地顺序记：什么时候一个 Harness 就够，要做编排的话四层怎么选，以及最小版本怎么长到能天天用。</p>
+<p class="quiet">T3 Code、Orca、Claude Code 的 Agent Teams、Codex Multi-Agent V2，这些机制是 Erwin 读源码之后的判断，我没有复测。他没写的数字，这里不补。</p>
+
+<h2>核心前提：先分清 Harness 和编排器</h2>
+<p>Harness 是模型外面那层壳，管三件事：工具怎么调、提示词怎么拼、循环怎么转。Claude Code、Codex、DeepSeek Harness（下面写 DSH）都是这种壳。模型对着自家的循环和工具格式训练过，一个模型要好用，优先跑在它自家的壳里。</p>
+<p>换模型，常常还不用另做编排器。DSH 和 Codex 可以在壳里面接别的模型，大家共用同一套工具、同一份工作区。上一个模型读过的文件、跑过的命令，换一个模型还看得到。一个壳、多个模型，这件事是直接的。</p>
+<p>编排器站在壳的上面。T3 Code 和 Orca 包住 Claude Code、Codex 这种已经隔离的壳，让它们结成一个队。每个壳有自己的会话和工具格式，彼此不知道对方在场。Codex 写实现、Claude Code 做重构、再交回 Codex，这种跨壳协作才需要编排器。</p>
+<p>我的分界线：任务还在一个工作区、一套工具里能做完，就在 DSH 或 Codex 里切模型。上面派人、下面执行者各干各的，那一层写在 <a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia/">套到开放框架上</a> 和 <a href="/blog/2026-11-25-super-agent-3-shixian-lujing/">具体怎么做</a>。那两篇里，执行者还可以共享一套运行时。这篇要处理的是底下已经是彼此封闭的原生壳。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-labelledby="fig1-title">
+<title id="fig1-title">左边单 Harness 多模型共用工具，右边编排器协调多个互不感知的 Harness</title>
+<defs>
+<marker id="mk1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.panel { fill: var(--canvas); stroke: var(--line); stroke-width: 1.5; }
+</style>
+<rect class="panel" x="8" y="8" width="184" height="484" rx="12"/>
+<rect class="panel" x="208" y="8" width="184" height="484" rx="12"/>
+<text class="h" x="20" y="36">单 Harness</text>
+<text class="s" x="20" y="56">换模型，工具不变</text>
+<rect class="box" x="20" y="72" width="160" height="52" rx="8"/>
+<text class="t" x="32" y="94">模型 A</text>
+<text class="s" x="32" y="112">同一个壳</text>
+<rect class="box" x="20" y="136" width="160" height="52" rx="8"/>
+<text class="t" x="32" y="158">模型 B</text>
+<text class="s" x="32" y="176">同一个壳</text>
+<rect class="box" x="20" y="200" width="160" height="52" rx="8"/>
+<text class="t" x="32" y="222">模型 C</text>
+<text class="s" x="32" y="240">同一个壳</text>
+<path class="l" d="M100 252 V274" marker-end="url(#mk1)"/>
+<rect class="y" x="20" y="278" width="160" height="108" rx="8"/>
+<text class="on" x="32" y="308">同一套工具链</text>
+<text class="ons" x="32" y="330">同一份工作区</text>
+<text class="ons" x="32" y="352">读过的文件还在</text>
+<text class="s" x="20" y="418">三个模型看见的</text>
+<text class="s" x="20" y="438">是同一批文件</text>
+<text class="h" x="220" y="36">编排器</text>
+<text class="s" x="220" y="56">多个壳，彼此看不见</text>
+<rect class="y" x="220" y="72" width="160" height="64" rx="8"/>
+<text class="on" x="232" y="98">编排器</text>
+<text class="ons" x="232" y="118">包在这些壳外面</text>
+<path class="l" d="M300 136 V158" marker-end="url(#mk1)"/>
+<rect class="box" x="220" y="162" width="160" height="58" rx="8"/>
+<text class="t" x="232" y="186">Claude Code</text>
+<text class="s" x="232" y="206">自己的会话和工具</text>
+<text class="s" x="300" y="242" text-anchor="middle">互不感知</text>
+<rect class="box" x="220" y="254" width="160" height="58" rx="8"/>
+<text class="t" x="232" y="278">Codex</text>
+<text class="s" x="232" y="298">自己的会话和工具</text>
+<text class="s" x="300" y="334" text-anchor="middle">互不感知</text>
+<rect class="box" x="220" y="346" width="160" height="58" rx="8"/>
+<text class="t" x="232" y="370">DSH</text>
+<text class="s" x="232" y="390">自己的会话和工具</text>
+<text class="s" x="220" y="428">没有直连</text>
+<text class="s" x="220" y="448">靠上面的编排器串起来</text>
+</svg>
+<figcaption>左：一个 Harness 里换模型，工具和工作区还是那一套。右：编排器包住 Claude Code、Codex、DSH，它们的会话彼此隔离。</figcaption>
+</figure>
+<p>四个问题是连着的。模型怎么知道自己可以叫人。两个代理之间，消息怎么走。进程崩了，或者结果晚到了，状态怎么还是对的。中途换模型，怎么留住缓存和已经读过的文件。</p>
+
+<h2>四层怎么选</h2>
+<h3>能力注入：让模型知道自己可以叫人</h3>
+<p>编排器先办成两句话：你跑在我这个环境里；你可以召唤别的代理。现在有两条路。</p>
+<p>MCP，T3 Code 走这条。编排器起一个 MCP server，把 <code>delegate_task</code> 这种动作登记成工具，JSON schema 放进模型 API 的 <code>tools</code> 参数。模型调用「派任务」，和调用读文件是同一种动作。参数类型和必填项走原生工具协议，背后有约束解码，参数很少写错。代价也明确：每个工具的完整 schema 每一轮都占着上下文，这轮就算不派活也要付；一次调用就是一个来回，几步串不成一条管道；有的代理还得装插件，或者自己接线。</p>
+<p>CLI 加 Skill，Orca 走这条。系统提示词指向一本 Skill 手册。需要协作时，模型去读手册，在终端里跑编排器的命令。一次 Bash 里可以把 <code>git diff</code> 接到 <code>jq</code>，再循环把活派出去。能开终端的编码代理就能进，手册用到才加载。可靠性低一档：引号写错、flag 记错，或者不看手册凭记忆猜命令，都会发生。</p>
+<table>
+<thead>
+<tr><th>维度</th><th>MCP，T3 Code</th><th>CLI + Skill，Orca</th></tr>
+</thead>
+<tbody>
+<tr><td>调用稳不稳</td><td>高。走原生工具协议，有约束解码</td><td>中。自己拼命令，会写错引号、写错 flag，或者跳过手册</td></tr>
+<tr><td>能不能串步骤</td><td>弱。一次调用一个来回</td><td>强。同一次 Bash 里用管道做扇出</td></tr>
+<tr><td>好不好接</td><td>中。常常要插件或接线</td><td>很低。能开终端就能进</td></tr>
+<tr><td>占多少上下文</td><td>较高。完整 schema 每轮都在</td><td>低。手册用到才读</td></tr>
+</tbody>
+</table>
+<p>落地时两条一起用。派发、回传、改任务状态，写错一次任务就歪了，走 MCP。批处理、扇出、不常用的扩展，走 CLI 加 Skill，省上下文，也省接入。</p>
+
+<h3>通信：缺一个字段的时候，问谁</h3>
+<p>模型能调用编排器之后，架构才开始分叉。比如一个后端 worker 写到一半，发现规格里少了一个接口字段的名字。它怎么问到那个知道答案的人？</p>
+<p>代理之间没有直连，编排器是中间人。中间人有两种做法。</p>
+<p>RPC 执行树，T3 Code 这种，手感像异步函数。协调者派出 worker，拿到一个句柄，自己可以先干别的，等 worker 返回。中间状态少，好写。</p>
+<p>worker 一旦要等人，这套做法就不够。纯 RPC 只有调用和返回。后端 worker 没法停在原地等。它得停掉，把「字段名是什么」当成一份没做完的结果交回协调者。协调者再去问另一个 worker，拿着答案回来，再派一轮。每一问都穿过协调者。协调者变成传话筒，主线程的上下文被这些碎片撑大。worker 和 worker 说不上话。就算后来允许用同一个句柄恢复，每一趟还是要过协调者。</p>
+<p>Mailbox，Orca 这种。每个还在跑的代理是一个活的对象，有自己的收件箱地址。同一个后端 worker 把问题发到队友的收件箱，然后就地挂起。队友如果正在跑工具，消息在队列里等这一轮结束。回复到达，编排器把挂起的 worker 从原地叫醒，接着写。协调者不用转述。双向异步和点对点都有了。编排器要自己管路由、排队、挂起和唤醒。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img" aria-labelledby="fig2-title">
+<title id="fig2-title">左边 RPC 遇阻只能交回协调者并新开实例，右边 Mailbox 原地挂起再唤醒</title>
+<defs>
+<marker id="mk2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.panel { fill: var(--canvas); stroke: var(--line); stroke-width: 1.5; }
+</style>
+<rect class="panel" x="8" y="8" width="184" height="504" rx="12"/>
+<rect class="panel" x="208" y="8" width="184" height="504" rx="12"/>
+<text class="h" x="20" y="34">RPC 执行树</text>
+<text class="s" x="20" y="54">卡住就交回协调者</text>
+<rect class="y" x="20" y="68" width="160" height="58" rx="8"/>
+<text class="on" x="32" y="92">协调者</text>
+<text class="ons" x="32" y="110">派活，然后等返回</text>
+<path class="l" d="M100 126 V144" marker-end="url(#mk2)"/>
+<rect class="box" x="20" y="148" width="160" height="78" rx="8"/>
+<text class="t" x="32" y="172">后端 worker</text>
+<text class="s" x="32" y="192">实例 1，缺字段名</text>
+<text class="s" x="32" y="210">不能直接问队友</text>
+<path class="l" d="M100 226 V244" marker-end="url(#mk2)"/>
+<rect class="y" x="20" y="248" width="160" height="64" rx="8"/>
+<text class="on" x="32" y="274">协调者转发</text>
+<text class="ons" x="32" y="294">再去问知道答案的人</text>
+<path class="l" d="M100 312 V330" marker-end="url(#mk2)"/>
+<rect class="box" x="20" y="334" width="160" height="78" rx="8"/>
+<text class="t" x="32" y="358">后端 worker</text>
+<text class="s" x="32" y="378">实例 2，新开的</text>
+<text class="s" x="32" y="396">带着答案重新写</text>
+<text class="s" x="20" y="440">每一问都穿过协调者</text>
+<text class="s" x="20" y="460">worker 之间没有通道</text>
+<text class="h" x="220" y="34">Mailbox</text>
+<text class="s" x="220" y="54">问完挂起，回来接着写</text>
+<rect class="box" x="220" y="68" width="160" height="78" rx="8"/>
+<text class="t" x="232" y="92">后端 worker</text>
+<text class="s" x="232" y="112">还是同一个</text>
+<text class="s" x="232" y="130">发现少了字段名</text>
+<path class="l" d="M300 146 V164" marker-end="url(#mk2)"/>
+<rect class="box" x="220" y="168" width="160" height="72" rx="8"/>
+<text class="t" x="232" y="192">发给队友收件箱</text>
+<text class="s" x="232" y="212">自己原地挂起</text>
+<text class="s" x="232" y="228">进程还在</text>
+<path class="l" d="M300 240 V258" marker-end="url(#mk2)"/>
+<rect class="box" x="220" y="262" width="160" height="72" rx="8"/>
+<text class="t" x="232" y="286">队友答完</text>
+<text class="s" x="232" y="306">字段名送回</text>
+<text class="s" x="232" y="322">进对方的收件箱</text>
+<path class="l" d="M300 334 V352" marker-end="url(#mk2)"/>
+<rect class="y" x="220" y="356" width="160" height="72" rx="8"/>
+<text class="on" x="232" y="380">原地唤醒</text>
+<text class="ons" x="232" y="400">从挂起的地方继续</text>
+<text class="ons" x="232" y="416">还是原来那个 worker</text>
+<text class="s" x="220" y="452">协调者不用转发</text>
+<text class="s" x="220" y="472">这条链上可以没有它</text>
+</svg>
+<figcaption>左：缺字段就停掉，问题交回协调者，再新开一个后端实例。右：同一个 worker 把问题放进队友收件箱后原地挂起，回复到达再从原地继续。</figcaption>
+</figure>
+<p>原生壳也在往邮箱靠，差别是信放在哪。Claude Code 的 Agent Teams 给每个队友一个本地 JSON 收件箱文件。Codex Multi-Agent V2 用进程内存里的队列。Orca 把邮箱放进 SQLite，进程没了信还在，也可以按依赖触发。</p>
+<p>第一版可以先做成 RPC：协调者派出去，再把结果收回来。存储从第一天按邮箱来设计。SQLite 里每个代理一个收件箱，消息能挂起、能唤醒。等任务变长再补这个能力，等于把通信重写一遍，协调者会先变成瓶颈。</p>
+
+<h3>状态：两种不能承受的事故</h3>
+<p>基线很朴素。状态放在外部数据库里，或者放在带锁的 JSON 文件里。多写哪一层，看你不能承受哪种事故。</p>
+<p>第一种是僵尸任务。T3 Code 是多客户端同步的控制面，既要改数据库，又要拉起本机或远程进程。库里已经把任务标成 running，进程还没起来，这时应用崩了。重启之后会看到一个永远显示在跑、其实没人在做的任务。</p>
+<p>Transactional Outbox 堵的是这个窗口。状态更新，和一条待派发命令，放进同一个数据库事务里提交。后台循环再扫这张表，真正去拉进程。崩溃发生在提交之后也没关系，命令还在，循环会补上。</p>
+<p>第二种是晚到的旧结果把新结果盖掉。Orca 要并行调度多个终端里的 worktree。任务先给 worker A，A 卡住，超时后重派给 worker B。几分钟后 A 醒了，把结果写回来，B 刚写好的没了。</p>
+<p>把「这件任务」和「这一次派发」拆开。任务还是同一个。每次重派都新发一个 Dispatch ID，当成这一次的票号。A 的回报带着过期的票，直接丢掉，写不回任务。</p>
+<p>两件事叠在一起用。Outbox 自己的重试就可能把同一个任务派两次，Dispatch ID 是第二道围栏。Erwin 的判断是，生产上两个都要。这两笔账适合一开始就写上。等线上已经出现僵尸任务和互相覆盖，再补状态机，要动的路径会多很多。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 850" role="img" aria-labelledby="fig3-title">
+<title id="fig3-title">Outbox 在崩溃后补拉进程，过期的 Dispatch ID 不能覆盖新结果</title>
+<defs>
+<marker id="mk3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+.bad { font-size: 14px; font-weight: 500; fill: #fc6605; }
+</style>
+<text class="h" x="16" y="28">① 派发之前：Outbox</text>
+<text class="s" x="16" y="50">防止「状态是 running、人却不在」</text>
+<rect class="y" x="16" y="64" width="368" height="96" rx="8"/>
+<text class="on" x="32" y="92">同一次数据库事务</text>
+<text class="ons" x="32" y="116">状态更新</text>
+<text class="ons" x="32" y="138">加上一条待派发命令，一起提交</text>
+<path class="l" d="M200 160 V186" marker-end="url(#mk3)"/>
+<rect class="box" x="16" y="190" width="368" height="56" rx="8"/>
+<text class="t" x="32" y="224">后台循环扫到命令，再启动 worker</text>
+<path class="l" d="M200 246 V272" marker-end="url(#mk3)"/>
+<rect class="box" x="16" y="276" width="368" height="56" rx="8"/>
+<text class="t" x="32" y="310">worker 进程这时才真正起来</text>
+<text class="bad" x="16" y="360">崩溃点</text>
+<rect class="box dash" x="16" y="372" width="368" height="108" rx="8"/>
+<text class="t" x="32" y="402">事务已提交，进程还没起来</text>
+<text class="s" x="32" y="426">命令还在表里，重启后循环会补拉</text>
+<text class="s" x="32" y="450">没有这张表：库里已是 running，人却不在</text>
+<text class="h" x="16" y="508">② 派发之后：票号</text>
+<text class="s" x="16" y="530">晚到的旧结果，不许盖住新的</text>
+<rect class="box" x="16" y="548" width="368" height="284" rx="8"/>
+<line x1="44" y1="572" x2="44" y2="796" stroke="currentColor" stroke-width="1.6"/>
+<circle class="y" cx="44" cy="592" r="6"/>
+<text class="t" x="64" y="598">D1 · worker A 开始做这件任务</text>
+<circle class="y" cx="44" cy="644" r="6"/>
+<text class="t" x="64" y="650">A 超时，票 D1 作废</text>
+<circle class="y" cx="44" cy="696" r="6"/>
+<text class="t" x="64" y="702">D2 · 同一任务改派给 worker B</text>
+<circle cx="44" cy="748" r="6" fill="#fc6605"/>
+<text class="bad" x="64" y="754">A 带着过期的 D1 回来，丢掉</text>
+<rect class="y" x="60" y="776" width="308" height="40" rx="8"/>
+<circle class="y" cx="44" cy="796" r="6"/>
+<text class="on" x="76" y="802">B 带着当前票 D2 写回，留下</text>
+</svg>
+<figcaption>上：状态和待派发命令一次提交，后台循环才拉进程。崩溃发生在进程起来之前，命令还在，重启会补拉。下：超时后换新票 D2。A 带着旧票 D1 回来的结果丢掉，只有 B 的 D2 能写回。</figcaption>
+</figure>
+
+<h3>换模型：别把整段会话重放一遍</h3>
+<p>同一条线程里换模型，T3 Code 有一块可以直接照着做。第 1 到 3 轮用 Codex 把实现写出来，第 4、5 轮换 Claude Code 设计重构，第 6 轮切回 Codex，把改动落下去。</p>
+<p>第 6 轮如果新开一个 Codex 会话，把前 5 轮重新放进去，会有两笔损失。Codex 在前 3 轮攒下的 prompt cache 作废，token 按全价再付一次。前 3 轮通过工具读过的文件内容也不在了，仓库得再读一遍。</p>
+<p>T3 Code 把一条线程拆成两层。AppThread 是人看见的全量账本，第 1 轮到第 6 轮都在。ProviderThread 是一张对照表：每个壳的原生 session id，加上一个游标，记下这个 session 已经同步到第几轮。</p>
+<p>第 6 轮切回 Codex 时查这张表。Codex 的原生会话已经同步到第 3 轮，缺的只有第 4、5 轮。复用原来的 session，只把这两轮追加进去。第 7 轮再切回 Claude Code，同样只补差额。</p>
+<p>缓存还有有效期，各家不一样。Erwin 写的是通常几分钟到一小时。会话还在，说明不用重放，文件记忆还在。缓存命不命中，还要看切走了多久。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" role="img" aria-labelledby="fig4-title">
+<title id="fig4-title">AppThread 记下六轮，切回 Codex 时只把第 4、5 轮追加进原来的会话</title>
+<defs>
+<marker id="mk4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 15px; font-weight: 500; fill: currentColor; }
+.t { font-size: 13px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 13px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+</style>
+<text class="h" x="12" y="28">AppThread</text>
+<text class="h" x="208" y="28">ProviderThread</text>
+<rect class="box" x="12" y="44" width="176" height="40" rx="8"/>
+<text class="t" x="24" y="69">1  Codex · 写实现</text>
+<rect class="box" x="12" y="92" width="176" height="40" rx="8"/>
+<text class="t" x="24" y="117">2  Codex</text>
+<rect class="box" x="12" y="140" width="176" height="40" rx="8"/>
+<text class="t" x="24" y="165">3  Codex · 游标停这</text>
+<rect class="y" x="12" y="188" width="176" height="40" rx="8"/>
+<text class="on" x="24" y="213">4  Claude Code</text>
+<rect class="y" x="12" y="236" width="176" height="40" rx="8"/>
+<text class="on" x="24" y="261">5  Claude Code</text>
+<rect class="box" x="12" y="284" width="176" height="40" rx="8"/>
+<text class="t" x="24" y="309">6  切回 Codex</text>
+<path class="l" d="M188 160 H206" marker-end="url(#mk4)"/>
+<path class="l" d="M188 232 H206" marker-end="url(#mk4)"/>
+<path class="l" d="M188 304 H206" marker-end="url(#mk4)"/>
+<rect class="box" x="208" y="44" width="180" height="136" rx="8"/>
+<text class="t" x="220" y="72">Codex 原生会话</text>
+<text class="s" x="220" y="96">已经同步到第 3 轮</text>
+<text class="s" x="220" y="118">这三轮的缓存还在</text>
+<text class="s" x="220" y="140">读过的文件还在</text>
+<text class="s" x="220" y="162">session 继续用原来的</text>
+<rect class="y" x="208" y="188" width="180" height="88" rx="8"/>
+<text class="on" x="220" y="216">只追加第 4、5 轮</text>
+<text class="ons" x="220" y="240">前面三轮不重放</text>
+<text class="ons" x="220" y="262">补进原来的会话</text>
+<rect class="box" x="208" y="284" width="180" height="40" rx="8"/>
+<text class="t" x="220" y="309">在这个会话上继续</text>
+<text class="s" x="12" y="352">Claude Code 的游标停在第 5 轮。</text>
+<text class="s" x="12" y="372">再切回去，只补它缺的轮次。</text>
+<rect class="box dash" x="12" y="392" width="376" height="112" rx="8"/>
+<text class="t" x="28" y="422">如果新开 Codex 会话，重放第 1–5 轮：</text>
+<text class="s" x="28" y="448">prompt cache 作废，token 按全价再付</text>
+<text class="s" x="28" y="472">工具读过的文件也没了，仓库得再读</text>
+</svg>
+<figcaption>AppThread 记下第 1 到 6 轮。Codex 的原生会话已经同步到第 3 轮，第 6 轮切回去时只追加黄底的第 4、5 轮。Claude Code 的游标停在第 5 轮，再切回去同样只补差额。</figcaption>
+</figure>
+
+<h2>落地路线：最小能用，再到天天用</h2>
+<p>三步。每步都有可以打勾的结果。先把这三步做稳，再考虑把它做成平台。</p>
+<h3>阶段一：单机上把派发和旧票跑通</h3>
+<ul>
+<li>SQLite 三张表：任务、派发、每个代理一个收件箱。先不上独立数据库。</li>
+<li>混合注入：派发、回传、改状态走 MCP；批处理和扇出走 CLI。</li>
+<li>任务和 Dispatch ID 从第一条就分开。超时重派换新票，旧票的结果丢弃。</li>
+<li>通信可以暂时还是协调者在等返回。收件箱表先建好，这一阶段哪怕只有协调者往里写。</li>
+</ul>
+<p>做完应该能看到三件事。一个任务派给一个 worker，中途抛回一个问题，能收回结果。杀掉进程再启动，任务还在。把旧票的结果再投一次，库里的结果不变。</p>
+<h3>阶段二：挂起唤醒，写目录隔开</h3>
+<ul>
+<li>Outbox：状态和启动命令同一事务，后台循环拉进程。故意在事务提交之后、进程起来之前杀掉进程。重启后循环会把进程拉起来，库里不会留下一个没有进程的 running 任务。</li>
+<li>Mailbox：worker 给队友发消息后挂起，回复到达再从原地继续。字段名这种中间问答，不再经过协调者。</li>
+<li>并行改代码时，每个 worker 一个 git worktree。两个 worker 不写同一棵工作目录。</li>
+</ul>
+<p>做完应该能看到三件事。两个 worker 互问一轮，协调者的上下文里没有那次问答的全文。上面那种崩溃能补拉成功。两份改动落在不同的 worktree。</p>
+<h3>阶段三：换模型只补差额，加上权限和记录</h3>
+<ul>
+<li>AppThread 加 ProviderThread，按游标做增量同步。切回 Codex 时只追加缺的轮次。</li>
+<li>读文件、读日志默认允许。改文件、提交、推远程、调用会改外部状态的命令，单独审批。允许列表记在每个代理身上。</li>
+<li>每条消息、每次派发、每次丢掉的旧结果都留记录：谁发的、哪张票、有没有被丢掉。</li>
+</ul>
+<p>做完应该能看到两件事。Codex 到 Claude Code 再回 Codex 走一轮，第二次进入 Codex 时，请求里没有把第 1 到 3 轮的全文再贴一遍。一次被拒绝的写操作，有审批记录。</p>
+
+<h2>文里留白、动手会踩的三件事</h2>
+<p>Erwin 把下一篇留给三件还没展开的事：更底层怎么驱动 Harness，多个代理同时干活怎么避免冲突，每个代理的权限怎么管。冲突和权限，再加上值不值得做编排，我会在写存储之前定规则。更底层的驱动，第一版先不动：编排器待在壳外面，用 MCP 或 CLI 去叫现成的 Claude Code、Codex、DSH。</p>
+<h3>同时写一份代码</h3>
+<p>Mailbox 让两个 worker 能同时干活，也让它们能同时改同一个文件。后写回去的那份会盖住前面那份。并行从阶段二就切开：每个 worker 一个 worktree，或者至少一条自己的分支。真要临时共享一个目录，锁的粒度是文件路径。合并之前先看两边是不是动了同一处。</p>
+<h3>读可以宽，写要有门</h3>
+<p>读仓库、读日志默认放开。写文件、推远程、调用会改外部数据的工具，走审批。Mailbox 是点对点，worker 可以不经过协调者就把消息送给同伴，所以允许列表写在每个代理自己身上。</p>
+<h3>先算要不要做编排</h3>
+<p>对照就三项：同一件事用一个 Harness 做完要多久，token 用多少，从头到尾有多少次一次做完。原文没有这三项的数字，我也不编。只有跨壳已经让一个 Harness 做不完，工具格式不同、会话不共享、而且必须并行，编排器这层复杂度才付得起。否则就停在 DSH 或 Codex 里切模型。</p>
+<p>原文：<a href="https://x.com/ErwinWu000/status/2127418399672463751">How to Build a Multi-Agent Orchestrator from Scratch</a>，Erwin（<a href="https://x.com/ErwinWu000">@ErwinWu000</a>），2026-11-30。</p>
+<p class="pager"><a href="/thoughts">All notes</a></p>
+</main>
+<footer><p>© 2026 Zhang Lei</p></footer>
+</div>
+<script src="/nav.js"></script>
+</body>
+</html>
