@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多 Agent 编排器落地笔记（下）：驱动、隔离、门禁与沙箱 — Zhang Lei</title>
+  <meta name="description" content="驱动层分清 MCP 和 ACP，并发改仓库靠契约、目录白名单和合并队列，流程用混合门禁，权限放在编排层外面的沙箱。">
+  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="wrap">
+<nav class="mini" aria-label="Site">
+  <a href="/" aria-label="Home"></a>
+  <a href="/work/" aria-label="Work"></a>
+  <a href="/resume/" aria-label="Resume"></a>
+  <a href="/blog" aria-label="Blog"></a>
+  <a href="/thoughts" aria-label="Thoughts"></a>
+  <a href="/products" aria-label="Products"></a>
+  <a href="/game/" aria-label="Games"></a>
+</nav>
+<main class="post" id="content">
+<p class="quiet"><time datetime="2026-12-03">Dec 3, 2026</time></p>
+<h1>多 Agent 编排器落地笔记（下）：驱动、隔离、门禁与沙箱</h1>
+<p class="quiet tags">编排器、ACP、隔离、沙箱</p>
+<p>上一篇 <a href="/thoughts/2026-12-02-multi-agent-orchestrator-practice/">多 Agent 编排器落地笔记：拆解与工程取舍</a> 把 Harness 和编排器拆开，四层怎么选也定了。这篇接下一截：编排器怎么驱动底下的壳，好几个 worker 同时改一个仓库怎么不炸，流程该定多死，权限放在哪。</p>
+<p>依据 Erwin（<a href="https://x.com/ErwinWu000">@ErwinWu000</a>）2026-12-02 的续篇 <a href="https://x.com/ErwinWu000/status/2128133510900883789">How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</a>。上一篇收在「能把活派出去」。他把再往下、要天天改代码时会碰到的问题收成四块。下面按落地顺序记。</p>
+<p class="quiet">机制是 Erwin 的判断，我没有复测。他没写的数字，这里不补。约 80% 和「可靠百倍」这两处，按他的原话记。</p>
+
+<h2>编排器怎么驱动底下的壳</h2>
+<p>聊天窗口里你对正在跑的 Claude Code 说：停，返回字段改了。如果驱动方式只是一条 headless 命令，这句话进不去。进程还在把日志打到标准输出。需要人点批准的那一步，卡在一个没人看的终端里，任务就停在那。</p>
+<h3>MCP 往外，ACP 往下</h3>
+<p>上一篇的 MCP，方向是往外。编排器自己当 server，把派活、回传、改状态登记成工具，交给模型来调。模型调用「派任务」，和调用读文件是同一种动作。模型来找编排器，编排器不往下控制壳。</p>
+<p>要驱动 Claude Code、Codex 这种已经在跑的壳，方向相反。编排器当 client，往下发指令、打断当前这一步、接管会话里的输出流，还要接住壳抛上来的权限审批。这个协议叫 ACP，Agent Client Protocol。一个让模型向外要工具，一个让你的程序向下控制壳。</p>
+<h3>三代：从单向输出到一套协议</h3>
+<p>这条路走过三代。</p>
+<p>第一代是 Headless CLI。标准输出是一条单向流。你中途插的话进不去。碰到要人批准的操作，进程很容易一直阻塞，任务卡死。早期把这种进程桥到 Telegram 或 Slack，体验差，就是因为插不进话，也收不住审批。</p>
+<p>第二代是各家的原生 SDK，或者本地 server 协议。能双向纠偏，参数也能在跑的过程中改。问题出在适配：接 5 到 6 个 agent，就要维护 5 到 6 套适配层。每家会话格式、审批回调、中断方式都不一样，编排器的驱动代码跟着涨。</p>
+<p>第三代是 ACP。它想做编程 Agent 界的 LSP。编辑器靠 LSP 用同一套协议接不同语言；ACP 想用同一套协议接不同的编程 Agent：消息、文件读写、终端执行、权限回调，都收进来。编排器写一次客户端，底下换壳不用把驱动重写一遍。</p>
+<h3>主力留私有协议，其余走 ACP</h3>
+<p>现实不是所有壳都走 ACP。头部主力，Claude Code 和 Codex，还留着自己的私有协议，为的是能力完整，不在统一协议里被裁掉一截。其余 Harness 走 ACP，把适配成本降下来。上一篇里 Claude Code 和 Codex 之外的壳，比如 DSH，按这个折中接：不单独再养一套私有协议。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1020" role="img" aria-labelledby="p2fig1-title">
+<title id="p2fig1-title">左边 MCP 是编排器向上把工具交给模型，右边 ACP 是编排器向下控制 Harness，下面是三代驱动</title>
+<defs>
+<marker id="mk-p2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.panel { fill: var(--canvas); stroke: var(--line); stroke-width: 1.5; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+</style>
+<rect class="panel" x="8" y="8" width="184" height="348" rx="12"/>
+<rect class="panel" x="208" y="8" width="184" height="348" rx="12"/>
+<text class="h" x="24" y="40">MCP</text>
+<text class="s" x="24" y="62">编排器当 server</text>
+<rect class="box" x="24" y="78" width="152" height="68" rx="8"/>
+<text class="t" x="36" y="106">模型</text>
+<text class="s" x="36" y="128">来调协作工具</text>
+<path class="l" d="M100 174 V152" marker-end="url(#mk-p2a)"/>
+<rect class="y" x="24" y="178" width="152" height="104" rx="8"/>
+<text class="on" x="36" y="208">编排器</text>
+<text class="ons" x="36" y="232">向外暴露工具</text>
+<text class="ons" x="36" y="256">派活、回传、改状态</text>
+<text class="s" x="24" y="310">工具向上交给模型</text>
+<text class="s" x="24" y="332">编排器不控壳</text>
+<text class="h" x="224" y="40">ACP</text>
+<text class="s" x="224" y="62">编排器当 client</text>
+<rect class="y" x="224" y="78" width="152" height="104" rx="8"/>
+<text class="on" x="236" y="108">编排器</text>
+<text class="ons" x="236" y="132">发指令、能打断</text>
+<text class="ons" x="236" y="156">接管会话流</text>
+<path class="l" d="M300 182 V210" marker-end="url(#mk-p2a)"/>
+<rect class="box" x="224" y="214" width="152" height="72" rx="8"/>
+<text class="t" x="236" y="242">底层 Harness</text>
+<text class="s" x="236" y="264">权限回调上送</text>
+<text class="s" x="224" y="310">编排器往下控制</text>
+<text class="s" x="224" y="332">审批从壳交回</text>
+<text class="h" x="16" y="394">三代演进</text>
+<text class="s" x="16" y="416">从单向输出，到一套客户端协议</text>
+<rect class="box" x="16" y="432" width="368" height="128" rx="8"/>
+<text class="t" x="32" y="460">1 · Headless CLI</text>
+<text class="s" x="32" y="484">stdout 单向流，中途插不进话</text>
+<text class="s" x="32" y="506">要人批准时，进程容易卡死</text>
+<text class="s" x="32" y="528">桥到 Telegram、Slack 时体验差</text>
+<rect class="box" x="16" y="576" width="368" height="128" rx="8"/>
+<text class="t" x="32" y="604">2 · 原生 SDK / 本地协议</text>
+<text class="s" x="32" y="628">能双向纠偏，参数也能中途改</text>
+<text class="s" x="32" y="650">接上 5 到 6 个 agent</text>
+<text class="s" x="32" y="672">就要维护 5 到 6 套适配</text>
+<rect class="y" x="16" y="720" width="368" height="132" rx="8"/>
+<text class="on" x="32" y="750">3 · ACP</text>
+<text class="ons" x="32" y="774">编程 Agent 界的 LSP</text>
+<text class="ons" x="32" y="798">消息、文件、终端、权限回调</text>
+<text class="ons" x="32" y="822">收成同一套协议</text>
+<rect class="box dash" x="16" y="868" width="368" height="124" rx="8"/>
+<text class="t" x="32" y="898">落到今天的折中</text>
+<text class="s" x="32" y="922">Claude Code、Codex 留私有协议</text>
+<text class="s" x="32" y="944">能力保持完整，不被协议裁掉</text>
+<text class="s" x="32" y="966">其余 Harness 走 ACP，少养适配</text>
+</svg>
+<figcaption>上左：MCP，编排器向上把协作工具交给模型。上右：ACP，编排器向下发指令，壳把权限回调交回来。下：三代驱动。黄底第三代是 ACP。虚线框是今天的折中，主力留私有协议，其余走 ACP。</figcaption>
+</figure>
+
+<h2>好几个 worker 改同一个仓库</h2>
+<p>后端 worker 改了返回字段，前端 worker 还在按旧字段写。各自编译全绿，一合并就炸。两个进程没有写同一个文件，接口已经不是同一份。</p>
+<p>上一篇的阶段二，并行收成每人一个 git worktree，避免两个进程写同一棵工作目录。worktree 只做了这件事。下面从窄到宽看物理隔离，再看它挡不住的那种冲突。</p>
+<h3>三层物理隔离</h3>
+<p>目录锁、文件锁最好做。谁正在写这个路径，别人等着。并发基本没了。Git 暂存区和构建产物还是会撞：锁住了源文件，锁不住 <code>git add</code> 用的索引，也锁不住两边同时生成的构建结果。</p>
+<p>Git worktree 是现在最常见的一层。每个 worker 一块磁盘上的工作副本，提交落在自己的目录里。它隔不开运行时。端口 8088 还是那个端口，全局缓存还是那一份，本地凭证还是那一份。两个 worker 同时起服务，或者同时写同一个缓存目录，worktree 帮不上。</p>
+<p>再宽一层，是 Docker 容器加上 worktree。文件、端口、环境变量都按容器隔开。这一层的代价写在机器上：内存开销明显上去。要不要上到这里，看这台机器能不能同时扛住这些容器，而不是看图好不好看。</p>
+<table>
+<thead>
+<tr><th>隔离</th><th>隔开了什么</th><th>没隔开什么</th></tr>
+</thead>
+<tbody>
+<tr><td>目录 / 文件锁</td><td>正在写的路径</td><td>并发。暂存区、构建产物照样撞</td></tr>
+<tr><td>Git worktree</td><td>磁盘上的工作副本</td><td>端口 8088、全局缓存、本地凭证</td></tr>
+<tr><td>容器 + worktree</td><td>文件、端口、环境变量</td><td>逻辑冲突。接口对不上照样炸</td></tr>
+</tbody>
+</table>
+<h3>三条写进调度器的规矩</h3>
+<p>容器把端口和缓存隔开了，还是挡不住开头那种炸法：前后端各自全绿，合在一起字段对不上。物理隔离挡的是「两个进程写同一个路径」。挡不住「两份都正确的代码，接口不是同一份」。</p>
+<p>这种冲突，与其等合并时再找一套自动解冲突的办法，不如把大团队已经在用的三条规矩写进调度器。派活之前就检查。</p>
+<p>契约先行。并发派活之前，先把共享的接口和类型文件锁定，设成只读。前端和后端都按这一份写。返回字段在派活前就定死，前端不会按旧字段生成调用。Erwin 写的是，这一步大约能消掉 80% 的集成冲突。</p>
+<p>目录所有权白名单，做法类似 <code>CODEOWNERS</code>。每个 worker 一份可写路径，写在调度器里，不写在提示词里。碰到共享文件，比如 <code>package.json</code>，直接拦截，转给协调者统一改。两个 worker 不会各加一个依赖，最后锁文件对不上。</p>
+<p>合并队列，Merge Queue。worker 永远不直接推 main。做完的分支进队列，一个一个接到最新的 main 上，再跑 CI。有冲突，把冲突上下文打回那个 worker，让它在自己的分支上定点修。主分支上不堆着手动解冲突的提交。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1188" role="img" aria-labelledby="p2fig2-title">
+<title id="p2fig2-title">三层物理隔离从窄到宽，挡不住逻辑冲突，靠契约先行、目录白名单和合并队列</title>
+<defs>
+<marker id="mk-p2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+.bad { font-size: 14px; font-weight: 500; fill: #fc6605; }
+</style>
+<text class="h" x="16" y="28">物理隔离，从窄到宽</text>
+<text class="s" x="16" y="50">越往下越宽。运行时要到最宽才隔开</text>
+<rect class="box" x="72" y="68" width="256" height="120" rx="8"/>
+<text class="t" x="88" y="98">目录 / 文件锁</text>
+<text class="s" x="88" y="122">最窄。实现最简单</text>
+<text class="s" x="88" y="144">并发基本没了</text>
+<text class="s" x="88" y="166">暂存区、构建产物照样撞</text>
+<rect class="box" x="40" y="204" width="320" height="140" rx="8"/>
+<text class="t" x="56" y="234">Git worktree</text>
+<text class="s" x="56" y="258">现在最常见</text>
+<text class="s" x="56" y="280">隔开磁盘上的工作副本</text>
+<text class="s" x="56" y="302">隔不开端口 8088</text>
+<text class="s" x="56" y="324">也隔不开全局缓存、本地凭证</text>
+<rect class="box" x="16" y="360" width="368" height="116" rx="8"/>
+<text class="t" x="32" y="390">Docker + worktree</text>
+<text class="s" x="32" y="414">最宽。文件、端口、环境变量</text>
+<text class="s" x="32" y="436">都按容器隔开</text>
+<text class="s" x="32" y="458">代价是内存开销明显上去</text>
+<path class="l" d="M200 476 V504" marker-end="url(#mk-p2b)"/>
+<rect class="box dash" x="16" y="508" width="368" height="108" rx="8"/>
+<text class="bad" x="32" y="538">物理隔离挡不住</text>
+<text class="s" x="32" y="562">前后端各自编译全绿</text>
+<text class="s" x="32" y="584">一合并，返回字段对不上</text>
+<text class="h" x="16" y="656">写进调度器的三条规矩</text>
+<text class="s" x="16" y="678">派活前检查，不等到合并再补救</text>
+<rect class="y" x="16" y="694" width="368" height="140" rx="8"/>
+<text class="on" x="32" y="724">契约先行</text>
+<text class="ons" x="32" y="748">共享接口和类型先锁定</text>
+<text class="ons" x="32" y="770">设成只读，下游按同一份写</text>
+<text class="ons" x="32" y="792">作者所记：约消掉 80% 集成冲突</text>
+<rect class="box" x="16" y="850" width="368" height="128" rx="8"/>
+<text class="t" x="32" y="880">目录所有权白名单</text>
+<text class="s" x="32" y="904">类似 CODEOWNERS</text>
+<text class="s" x="32" y="926">每人一份可写路径</text>
+<text class="s" x="32" y="948">package.json 拦截给协调者</text>
+<rect class="box" x="16" y="994" width="368" height="152" rx="8"/>
+<text class="t" x="32" y="1024">合并队列</text>
+<text class="s" x="32" y="1048">worker 永不直推 main</text>
+<text class="s" x="32" y="1070">完工后进队列</text>
+<text class="s" x="32" y="1092">逐个接到最新 main，再跑 CI</text>
+<text class="s" x="32" y="1114">冲突打回那个 worker 修</text>
+</svg>
+<figcaption>上面三层框从窄到宽：文件锁、worktree、容器加 worktree。中间虚线是逻辑冲突，前后端各自全绿，一合并字段对不上。下面三条写进调度器：契约先行、目录白名单、合并队列。80% 是作者所记，不是我测的。</figcaption>
+</figure>
+
+<h2>流程该定多死</h2>
+<p>任务是改登录。你把测试框架、目录结构、失败之后走哪条分支，都画进一张有向图。模型打开仓库，发现测试不是你写死的那一种，整张图没有边可走，人得回去改图。反过来，什么门都不设，协调者写完就合并，测试和独立审查都被跳过。</p>
+<p>三派的差别，是死规定放在哪一层。有向图下面写成 DAG，有向无环图。</p>
+<h3>纯确定性图</h3>
+<p>LangGraph、Microsoft Conductor 这种，显式 DAG。每一步的下一跳是代码写死的。可控，可审计，路由本身不耗 token，因为根本不让模型选路。边界清楚的业务状态机适合它：状态就那几个，转移也写得死。编码任务探索性强。仓库结构和你画图时不一样，硬编码分支的维护成本反而更高。图要跟着仓库改。</p>
+<h3>混合编排</h3>
+<p>Orca 用 DAG 做调度，T3 Code 用工作流。Erwin 把这块看成当前编码编排的甜点。外层用确定性的状态机锁死大阶段和硬门禁：<code>plan → implement → run tests → independent review → merge</code>。计划、实现、跑测试、独立审查、合并，顺序不能跳。节点里面怎么读代码、怎么改、失败的测试怎么修，交给原生 Harness 自己做。门禁是代码，干活是模型。</p>
+<h3>高自主，软引导</h3>
+<p>Claude Code 的 Agent Teams，还有 Paseo 的 Skills，不画死这张图。靠提示词和 Skill 教协调者怎么拆活、什么时候向人求助。开放任务的上限最高：流程要变，常常是改几行提示词，不用改状态机。下限更依赖模型听不听得住指令。指令一漂，测试和审查就没人守。</p>
+<p>原则就一句。依赖关系、质量门禁、成本上限交给确定性代码。具体怎么干活，留给模型。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 860" role="img" aria-labelledby="p2fig3-title">
+<title id="p2fig3-title">从纯确定性 DAG 到混合编排再到高自主软引导，黄底是当前编码编排的甜点</title>
+<defs>
+<marker id="mk-p2c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+</style>
+<text class="s" x="16" y="24">确定性高</text>
+<text class="s" x="384" y="24" text-anchor="end">自主性高</text>
+<line class="l" x1="16" y1="44" x2="384" y2="44"/>
+<circle class="box" cx="70" cy="44" r="7"/>
+<circle class="y" cx="200" cy="44" r="7"/>
+<circle class="box" cx="330" cy="44" r="7"/>
+<text class="s" x="70" y="72" text-anchor="middle">纯 DAG</text>
+<text class="s" x="200" y="72" text-anchor="middle">混合</text>
+<text class="s" x="330" y="72" text-anchor="middle">软引导</text>
+<rect class="box" x="16" y="92" width="368" height="180" rx="8"/>
+<text class="t" x="32" y="122">纯确定性图</text>
+<text class="s" x="32" y="146">LangGraph、Microsoft Conductor</text>
+<text class="s" x="32" y="168">显式 DAG。可控，可审计</text>
+<text class="s" x="32" y="190">路由不另耗 token</text>
+<text class="s" x="32" y="212">适合边界清楚的业务状态机</text>
+<text class="s" x="32" y="234">编码要探索时，硬编码分支更贵</text>
+<rect class="y" x="16" y="288" width="368" height="196" rx="8"/>
+<text class="on" x="32" y="318">混合编排 · 当前甜点</text>
+<text class="ons" x="32" y="342">Orca 的 DAG，T3 Code 的工作流</text>
+<text class="ons" x="32" y="364">外层状态机锁死大阶段</text>
+<text class="ons" x="32" y="386">计划 → 实现 → 跑测试</text>
+<text class="ons" x="32" y="408">→ 独立审查 → 合并</text>
+<text class="ons" x="32" y="430">节点内部交给原生 Harness</text>
+<text class="ons" x="32" y="452">门禁是代码，干活是模型</text>
+<rect class="box" x="16" y="500" width="368" height="180" rx="8"/>
+<text class="t" x="32" y="530">高自主，软引导</text>
+<text class="s" x="32" y="554">Claude Code Agent Teams</text>
+<text class="s" x="32" y="576">Paseo Skills</text>
+<text class="s" x="32" y="598">提示词和 Skill 教协调者拆活</text>
+<text class="s" x="32" y="620">改几行提示词就能换流程</text>
+<text class="s" x="32" y="642">下限看模型听不听指令</text>
+<rect class="y" x="16" y="696" width="368" height="124" rx="8"/>
+<text class="on" x="32" y="726">依赖、门禁、成本上限交给代码</text>
+<text class="ons" x="32" y="750">具体怎么干活，留给模型</text>
+<text class="ons" x="32" y="772">硬的是边界，软的是做法</text>
+</svg>
+<figcaption>光谱从左到右：纯 DAG、混合编排、软引导。中间黄底是当前甜点，最下面黄底是收束原则：外层锁死计划、实现、测试、独立审查、合并，节点里面交给原生 Harness。</figcaption>
+</figure>
+
+<h2>权限不要只靠壳自带的沙箱</h2>
+<p>reviewer 的任务是只读看 diff。它和 builder 各用壳自带的沙箱，沙箱保住了宿主机。两个人还是共享同一块本地缓存，reviewer 也能读到 builder 留下的凭证。一个角色该改代码，一个角色不该改。壳自己的沙箱不管这件事。</p>
+<p>原生沙箱不够，有三个原因，叠在一起。</p>
+<p>各家 Harness 的沙箱成熟度差一截。有的目录和网络都收得住，有的只挡了一部分写操作。整队一起跑的时候，下限是那个最松的壳。</p>
+<p>单机上的原生沙箱，保护的是宿主机，不防多个 agent 互相污染。缓存、本地依赖目录、已经写在磁盘上的凭证，还是可以串。</p>
+<p>不同角色的权限必须隔开。builder 读写仓库，reviewer 只读。这个差别要在环境上成立，不能靠任务说明里的一句话。</p>
+<p>所以在编排层外面再放一层沙箱，做三件事。</p>
+<h3>凭证留在外面</h3>
+<p>API key、Git token、云上的密钥放在外置沙箱或代理层，不以明文进 worker 的环境。worker 要出站，由这一层按策略注入。会话记录里、工作目录里，都看不到密钥原文。worker 被套出提示词，也拿不走那串密钥。</p>
+<h3>按角色锁挂载和工具</h3>
+<p>容器加 worktree 的挂载，在操作系统和容器这一层做。builder 的目录可写，reviewer 的同一份目录只读。哪些工具暴露给这个角色，也在这一层收。Erwin 的说法是，这比在提示词里求模型「别改这段代码」可靠百倍。提示词是请求。挂载是限制。模型没听提示词，文件还是写不进去。</p>
+<h3>审批收成一条</h3>
+<p>底下各家 Harness 抛上来的权限请求，比如 ACP 的权限回调，编排器接住，汇总到同一个审批界面。人不用去每个壳自己的终端里点批准。批准或拒绝留在编排器上，和是哪一家的壳无关。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 980" role="img" aria-labelledby="p2fig4-title">
+<title id="p2fig4-title">原生沙箱的三处缺口，以及外置沙箱的三道防线：凭证放代理、按角色挂载、统一审批</title>
+<defs>
+<marker id="mk-p2d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+</style>
+<text class="h" x="16" y="28">原生沙箱的三处缺口</text>
+<text class="s" x="16" y="50">保住宿主机，不等于保住这支队伍</text>
+<rect class="box" x="16" y="66" width="368" height="100" rx="8"/>
+<text class="t" x="32" y="96">成熟度参差</text>
+<text class="s" x="32" y="120">各家沙箱松紧不一样</text>
+<text class="s" x="32" y="142">最松的壳，决定整队下限</text>
+<rect class="box" x="16" y="182" width="368" height="100" rx="8"/>
+<text class="t" x="32" y="212">只保宿主机</text>
+<text class="s" x="32" y="236">不防 worker 互相污染</text>
+<text class="s" x="32" y="258">缓存和本地资源还是共享的</text>
+<rect class="box" x="16" y="298" width="368" height="100" rx="8"/>
+<text class="t" x="32" y="328">角色要分开</text>
+<text class="s" x="32" y="352">builder 读写，reviewer 只读</text>
+<text class="s" x="32" y="374">不该碰到同一份凭证</text>
+<text class="h" x="16" y="436">外置沙箱的三道防线</text>
+<text class="s" x="16" y="458">限制做在系统层，不写在提示词里</text>
+<rect class="y" x="16" y="474" width="368" height="148" rx="8"/>
+<text class="on" x="32" y="504">1 · 凭证留在外面</text>
+<text class="ons" x="32" y="528">API key、Git token、云密钥</text>
+<text class="ons" x="32" y="550">放在代理层，不明文进环境</text>
+<text class="ons" x="32" y="572">出站请求按策略注入</text>
+<text class="ons" x="32" y="594">会话里看不到密钥原文</text>
+<rect class="box" x="16" y="638" width="368" height="128" rx="8"/>
+<text class="t" x="32" y="668">2 · 按角色锁挂载</text>
+<text class="s" x="32" y="692">容器加上 worktree 的目录</text>
+<text class="s" x="32" y="714">读写和工具在系统层锁死</text>
+<text class="s" x="32" y="736">比提示词里求模型更稳</text>
+<rect class="box" x="16" y="782" width="368" height="152" rx="8"/>
+<text class="t" x="32" y="812">3 · 审批收成一条</text>
+<text class="s" x="32" y="836">接住各壳抛上来的权限请求</text>
+<text class="s" x="32" y="858">包括 ACP 的权限回调</text>
+<text class="s" x="32" y="880">汇总到编排器的同一界面</text>
+<text class="s" x="32" y="902">人不用去每个终端里点</text>
+</svg>
+<figcaption>上：原生沙箱的三处缺口，成熟度不齐、只保宿主机、角色没分开。下：外置沙箱的三道防线。黄底是凭证留在代理层。另外两道是按角色锁挂载，和把审批收到编排器。</figcaption>
+</figure>
+
+<h2>第一天先跑顺哪三件</h2>
+<p>第一天就把外置沙箱、统一审批、容器隔离、契约锁定、合并队列和两套驱动一起接上。worker 还不能稳定地在自己的 worktree 里把测试跑完。出了问题，也不知道是哪一层坏的。</p>
+<p>别在第一天把这四块都做满。Erwin 的判断是，先跑顺三件，就能盖住绝大多数日常工程。</p>
+<ul>
+<li>驱动：主力用它自己的原生协议，其余 Harness 用 ACP。先保证能发指令、能打断、能接住审批，而不是先写齐每一家的适配。</li>
+<li>隔离：每个 worker 一个 Git worktree。端口和缓存的容器隔离先不铺开，等真的撞上 8088、撞上同一份缓存，再加。</li>
+<li>门禁：外层走混合工作流。计划、实现、跑测试、独立审查、合并，这个顺序用代码锁死。节点里面交给壳自己做。</li>
+</ul>
+<p>团队变大，或者自动化要再深一层，再叠外置沙箱和统一审批。凭证外置、按角色挂载、审批收口，都是这一步的事。前面三件不稳，沙箱只是把一个还不稳的流程关进更重的壳。</p>
+<p>代码实现可以交给模型写。哪一层用确定性代码锁死，哪一层留给模型，这个取舍得人先写下来。没写下来就让模型把方案都生成一遍，得到的是几套都能演示的程序，不是一套你知道为什么这样切的结构。</p>
+<p>上一篇：<a href="/thoughts/2026-12-02-multi-agent-orchestrator-practice/">多 Agent 编排器落地笔记：拆解与工程取舍</a>。</p>
+<p>原文：<a href="https://x.com/ErwinWu000/status/2128133510900883789">How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</a>，Erwin（<a href="https://x.com/ErwinWu000">@ErwinWu000</a>），2026-12-02。</p>
+<p class="pager"><a href="/thoughts/2026-12-02-multi-agent-orchestrator-practice/">上一篇</a><a href="/thoughts">All notes</a></p>
+</main>
+<footer><p>© 2026 Zhang Lei</p></footer>
+</div>
+<script src="/nav.js"></script>
+</body>
+</html>
