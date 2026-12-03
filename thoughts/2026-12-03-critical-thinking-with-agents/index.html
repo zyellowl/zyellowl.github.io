@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent 干活时，判断留在自己手里 — Zhang Lei</title>
+  <meta name="description" content="模型越顺，绿灯越容易被当成验收。外包干活可以，依赖和认知投降要拦住：先写预期，看原始输出，说得清没证明什么，才敢署名。">
+  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="wrap">
+<nav class="mini" aria-label="Site">
+  <a href="/" aria-label="Home"></a>
+  <a href="/work/" aria-label="Work"></a>
+  <a href="/resume/" aria-label="Resume"></a>
+  <a href="/blog" aria-label="Blog"></a>
+  <a href="/thoughts" aria-label="Thoughts"></a>
+  <a href="/products" aria-label="Products"></a>
+  <a href="/game/" aria-label="Games"></a>
+</nav>
+<main class="post" id="content">
+<p class="quiet"><time datetime="2026-12-03">Dec 3, 2026</time></p>
+<h1>Agent 干活时，判断留在自己手里</h1>
+<p class="quiet tags">判断、验证、理解债</p>
+<p>依据 Addy Osmani（<a href="https://x.com/addyosmani">@addyosmani</a>）2026-11-03 的文章 <a href="https://x.com/addyosmani/status/2117512471930167377">Critical thinking when agents do the work</a>。写给已经天天开着会话、也打算继续用的人：模型越顺，越要自己把批判性思维塞回流程里。</p>
+<p class="quiet">下面是他的判断和习惯，我拿来当自己的护栏。研究我没有复测。他没写的数字，这里不补。</p>
+
+<h2>为什么越用 Agent，越难自己想</h2>
+<p>以前，问题和答案中间有一段空。逻辑要自己走一遍，措辞和取舍也发生在这段里。现在这段空常常只剩几秒。答案已经摆在眼前，想还没开始。</p>
+<p>和直觉相反：模型越强，越难保持警惕。低级错误少了，输出工整，而且大概率是对的。没有刺眼的错，就没有东西拽你再看一眼。用起来也舒服。忙完一天，又快、又好读、还经常对，弦会松。</p>
+<p>哪怕同时开着十几个 Agent，盯结果的眼睛还是只有一双。批判性思维没有默认开关。不写进每天的流程，就没有人替你做这件事。</p>
+
+<h2>三段滑坡：外包干活、依赖、认知投降</h2>
+<p>他把委托画成一条从好到坏的光谱。同一个人，这件事可以停在第一档，下一件已经滑到第三档。</p>
+<h3>外包干活</h3>
+<p>活交给 AI，判断和责任留在自己手里。你知道自己凭什么接受这个结果，被问到也讲得出来。这一档值得天天干。</p>
+<h3>依赖</h3>
+<p>工具的输出变成你的新输入。上一轮答案不再是待验证的假设，而是下一步的事实。Agent 猜了一个 bug 的原因，你没核对，直接让它按这个原因改。活在往前走，假设已经被当成事实。这一档最容易滑过去，因为表面上看就是在继续干活。</p>
+<h3>认知投降</h3>
+<p>这个词来自沃顿的 Steven Shaw 和 Gideon Nave。AI 的答案悄悄变成你的答案，连核对都省了。你没有另外形成一个自己的看法，所以也没有东西可以拿来对照。</p>
+<p>滑坡自己很难察觉，因为每一步都很小，也都说得通。上一段还认真读，下一段扫一眼，再下一段只看目录。直到有人指着某一行问这是什么意思，你连 Agent 一起都解释不清。</p>
+<p>欠下的是理解债。库看起来干净，测试是绿的。真要改系统时才发现谁都不懂，团队共享的那份系统心智模型也薄了。出事当天几乎看不见。跟没读正文、只看规格目录就签字，是一回事。</p>
+<p>大仓库不用整张背进脑子。Claude Code 团队的做法是：需要懂哪一块，就让模型把那一块讲清楚，按需把理解重建出来。这块债往往比想象中好补。要知道的是自己缺哪一块。一个问题你答不上来，Agent 帮腔也答不上来，所有权已经不在你这了。</p>
+<p>错得便宜的事，可以全权交出去。他举的例子是选酒店：三家评分差不多，让 AI 挑一家，他愿意再这么干。要替别人扛后果的判断不能这么交。做什么、影响到谁、能不能发出去，推理得留在自己手里。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1096" role="img" aria-labelledby="ctfig1-title">
+<title id="ctfig1-title">三段滑坡从外包干活到依赖再到认知投降，下面对照错得便宜可以外包和要担责必须自己留</title>
+<defs>
+<marker id="mk-ct1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+.bad { font-size: 14px; font-weight: 500; fill: #fc6605; }
+</style>
+<text class="h" x="16" y="28">三段滑坡</text>
+<text class="s" x="16" y="50">从上到下。每一步都像很合理</text>
+<rect class="y" x="16" y="66" width="368" height="132" rx="8"/>
+<text class="on" x="32" y="98">1 · 外包干活</text>
+<text class="ons" x="32" y="122">活交给 AI</text>
+<text class="ons" x="32" y="144">判断和责任留给自己</text>
+<text class="ons" x="32" y="166">这一档，值得天天干</text>
+<path class="l" d="M200 204 V226" marker-end="url(#mk-ct1)"/>
+<rect class="box" x="16" y="232" width="368" height="132" rx="8"/>
+<text class="t" x="32" y="264">2 · 依赖</text>
+<text class="s" x="32" y="288">输出变成下一步的输入</text>
+<text class="s" x="32" y="310">不再是待验证的假设</text>
+<text class="s" x="32" y="332">最容易在这里滑过去</text>
+<path class="l" d="M200 370 V392" marker-end="url(#mk-ct1)"/>
+<rect class="box" x="16" y="398" width="368" height="154" rx="8"/>
+<text class="bad" x="32" y="430">3 · 认知投降</text>
+<text class="s" x="32" y="454">Shaw 与 Nave 提出</text>
+<text class="s" x="32" y="476">AI 的答案变成你的答案</text>
+<text class="s" x="32" y="498">连核对这一步都省了</text>
+<text class="s" x="32" y="520">问到某一行也说不清</text>
+<rect class="box dash" x="16" y="568" width="368" height="108" rx="8"/>
+<text class="t" x="32" y="600">滑坡长什么样</text>
+<text class="s" x="32" y="624">认真读，接着扫一眼</text>
+<text class="s" x="32" y="646">再往后，只看目录</text>
+<text class="h" x="16" y="716">委托边界</text>
+<text class="s" x="16" y="738">先看错一次要付多少代价</text>
+<rect class="y" x="16" y="754" width="368" height="132" rx="8"/>
+<text class="on" x="32" y="786">错得便宜，放心外包</text>
+<text class="ons" x="32" y="810">三家评分差不多的酒店</text>
+<text class="ons" x="32" y="832">挑错一家，代价很小</text>
+<text class="ons" x="32" y="854">判断可以全权交出去</text>
+<rect class="box" x="16" y="902" width="368" height="132" rx="8"/>
+<text class="t" x="32" y="934">要担责，留给自己</text>
+<text class="s" x="32" y="958">做什么，影响谁</text>
+<text class="s" x="32" y="980">能不能发出去</text>
+<text class="s" x="32" y="1002">错了要别人一起扛</text>
+</svg>
+<figcaption>上面三档是滑坡：黄底是外包干活，中间是依赖，橙色标题是认知投降。虚线是阅读怎么一点点变浅。下面两块是委托边界：错得便宜的可以交出去，要替别人扛后果的判断留在自己手里。</figcaption>
+</figure>
+
+<h2>绿灯只证明了一件事</h2>
+<p>瓶颈已经从「把代码写出来」变成「确认自己是对的」。给 Agent 留好验证的路，它能改完就跑、看输出、再试一轮，常常比你先瞄一眼还快。难的不是把检查搭上，是你知道怎样才算验到位。</p>
+<p>验证本身也会投降。「有什么证据」慢慢缩成「绿了没有」。Agent 写测试太便宜，绿条会很多。测试要是和实现犯了同一个错，照样全绿。一个绿灯只证明它实际覆盖的那一件事。</p>
+<p>先定「什么算验证通过」。写清要证明的行为，以及你要看的证据，再让它收工。事后再定标准，很容易给已经拿到的结果找台阶。完工线放在能核对的事实上：测试、截图、日志、trace。别停在「看着像做完了」。</p>
+<p>看汇总之前，先看它实际跑了什么命令、原始输出是什么。摘要是它的说法。命令和返回值是发生过的事。</p>
+<p>每次看到绿灯，问两句：它证明了什么？没证明什么？界面截图对了，说明不了数据写进去了，也说明不了出错时怎么处理。</p>
+<p>复杂活干完，用一份新的上下文再查一遍，别只靠自己记得起这个问题。收尾多问一句「我漏了什么」。说不清自动化检查会漏掉什么，就别秒批，换成认真看。说得清漏在哪，现有检查对这次改动通常就够。</p>
+<p>代码以外一样。他写过一种核对：Agent 帮你摘要了五十通客户电话，先抽几条原文对一下。结论里压着一个数，自己算一遍。</p>
+
+<h2>怎么审出问题，而不是盖章</h2>
+<p>一份 600 行、测试全绿的 PR，结构顺，名字也顺，很容易点通过。真正要命的往往不在摘要里。事务边界的顺序变了，某个边界条件的默认值翻了。你算审过，其实只在找你已经预料到的问题。</p>
+<p>别只看 diff。读的时候先当成是人写的：测试绿了，你会不会就合？读完再往上看它替你做的决定。选了哪个默认，把什么划出范围，两条要求打架时它按哪一条理解。摘要里这些通常只写成「一路顺」。让它把决定和默认假设列出来，后果重的那几条单独核对。</p>
+<p>然后考自己。随机抽几行，问这行为什么这样。是文档，就合上，凭记忆讲主线。也可以让它给这次改动出几道小测题，全答对再合并。测题也是它出的。它理解偏了的角落，题目里可能同样没有。全对只说明你懂它问到的部分，替不了上一句「没证明什么」。</p>
+<p>产量要单独算。他管这个缺口叫编排税：Agent 交来的成品，和你愿意署名的量之间的缝。Agent 可以并行，判断是串行的。产出速度超过你敢署名的审核速度，再多开一个会话也填不上。要么把检查门禁收紧，让更少的东西非要你过手；要么慢下来。</p>
+<p>他的原话是：When you're producing more than you can stand behind, you're no longer reviewing. You're hoping. 产出超过你能兜底的量，你就不是在 review，是在指望它别出事。</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1128" role="img" aria-labelledby="ctfig2-title">
+<title id="ctfig2-title">验证闭环：先定验收，看命令和原始输出，追问证明了什么，避开绿灯陷阱，拆假设并自测，敢署名才合入</title>
+<defs>
+<marker id="mk-ct2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+.bad { font-size: 14px; font-weight: 500; fill: #fc6605; }
+</style>
+<text class="h" x="16" y="28">反盖章的验证闭环</text>
+<text class="s" x="16" y="50">先定标准。最后才谈署名</text>
+<rect class="y" x="16" y="66" width="368" height="132" rx="8"/>
+<text class="on" x="32" y="98">1 · 先定验收标准</text>
+<text class="ons" x="32" y="122">测试、截图、日志、trace</text>
+<text class="ons" x="32" y="144">标准写在看结果之前</text>
+<text class="ons" x="32" y="166">别等做完再找台阶</text>
+<path class="l" d="M200 204 V226" marker-end="url(#mk-ct2)"/>
+<rect class="box" x="16" y="232" width="368" height="132" rx="8"/>
+<text class="t" x="32" y="264">2 · 先看原始输出</text>
+<text class="s" x="32" y="288">跑了什么命令</text>
+<text class="s" x="32" y="310">返回了什么</text>
+<text class="s" x="32" y="332">然后才看汇总</text>
+<path class="l" d="M200 370 V392" marker-end="url(#mk-ct2)"/>
+<rect class="box" x="16" y="398" width="368" height="132" rx="8"/>
+<text class="t" x="32" y="430">3 · 绿灯问两句</text>
+<text class="s" x="32" y="454">它证明了什么</text>
+<text class="s" x="32" y="476">它没证明什么</text>
+<text class="s" x="32" y="498">只信被证明的那一件</text>
+<rect class="box dash" x="16" y="546" width="368" height="132" rx="8"/>
+<text class="bad" x="32" y="578">绿灯陷阱</text>
+<text class="s" x="32" y="602">测试和实现同一个错</text>
+<text class="s" x="32" y="624">照样可以全绿</text>
+<text class="s" x="32" y="646">绿了只说明覆盖到的事</text>
+<path class="l" d="M200 684 V706" marker-end="url(#mk-ct2)"/>
+<rect class="box" x="16" y="712" width="368" height="154" rx="8"/>
+<text class="t" x="32" y="744">4 · 拆假设，再自测</text>
+<text class="s" x="32" y="768">列出决定和默认假设</text>
+<text class="s" x="32" y="790">随机抽几行问自己</text>
+<text class="s" x="32" y="812">或让它出几道小测题</text>
+<text class="s" x="32" y="834">全答对，再考虑合并</text>
+<path class="l" d="M200 872 V894" marker-end="url(#mk-ct2)"/>
+<rect class="y" x="16" y="900" width="368" height="132" rx="8"/>
+<text class="on" x="32" y="932">5 · 敢署名才合入</text>
+<text class="ons" x="32" y="956">说不清会漏掉什么</text>
+<text class="ons" x="32" y="978">就别秒批</text>
+<text class="ons" x="32" y="1000">合入前先过署名这一关</text>
+</svg>
+<figcaption>黄底是闭环的两头：先写清什么算通过，最后敢署名才合入。中间先看命令和原始输出，再问绿灯证明了什么、没证明什么。虚线是陷阱：测试和实现犯同一个错，照样全绿。过了陷阱，还要拆它替你做的决定，并自己答得上来。</figcaption>
+</figure>
+
+<h2>人的思考搬到了头和尾</h2>
+<p>人还在回路里，只是不在中间慢慢写了。头上要把任务说清，尾巴上要把验收做实。中间是 Agent 在执行、调工具、把你没写的空填上。</p>
+<p>需求含糊的时候，人会先反问，你才发现自己没想透。Agent 通常不拦。它把空填满，交回一份看起来完整的成品，背后的意图还是糊的。这就是意图债：没写下来的目标、约束和理由。别的债有时还能请人帮忙还。这笔只有你自己能还。说不清的 prompt，多半是心里也还没清楚。</p>
+<p>动笔之前，先用自己的话写清四样：目标、边界、非目标、怎样算做完。开口问之前，先在脑子里立一个假设，错了也行。工整的答案一旦进眼，就很难再想象另一种做法。没有假设，漂亮答案会直接把你锚定住。</p>
+<p>连着两轮改出来还是偏，先别微调用词。把目标、边界和验收重写一遍再发。方向偏了，抠句子救不回来。</p>
+<p>输入是不是一手的，也要看。上一个 Agent 的摘要喂给下一个，再喂给第三个。到第三手，可能谁都没见过原件。</p>
+<h3>监督悖论</h3>
+<p>检测可以越来越多地交给模型。他自己也主张把能检出的问题推给 Agent。绕不开的是：发出去的东西，最后要有人担责。</p>
+<p>他引用 Anthropic 的研究，称之为监督悖论。监督 Agent，靠的正是过度依赖 AI 之后最容易退化的那套工程能力。模型常错在哪一直在变。「信到哪一步」本身就是判断，得靠持续看输出来校准。</p>
+<p>更强的模型也替你做不了这几件主：做什么、值不值得、影响谁、愿意牺牲什么。它可以陪你推演。答案和最终担责是人的。</p>
+<p>活可以外包，大块核对也可以外包。问责留在人这里。他的原话是：You may offload the work and much of the auditing, but not the accountability.</p>
+<figure>
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 1048" role="img" aria-labelledby="ctfig3-title">
+<title id="ctfig3-title">人的思考在两头：开口前立假设并写清意图，中间交给 Agent 执行，收工后审证据并控制编排税</title>
+<defs>
+<marker id="mk-ct3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+</defs>
+<style>
+text { font-family: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif; }
+.h { font-size: 16px; font-weight: 500; fill: currentColor; }
+.t { font-size: 14px; font-weight: 500; fill: currentColor; }
+.s { font-size: 12px; fill: var(--quiet); }
+.on { font-size: 14px; font-weight: 500; fill: #171717; }
+.ons { font-size: 12px; fill: #333; }
+.box { fill: var(--paper); stroke: currentColor; stroke-width: 1.6; }
+.dash { fill: var(--canvas); stroke-dasharray: 5 4; }
+</style>
+<text class="h" x="16" y="28">思考搬到两头</text>
+<text class="s" x="16" y="50">头上立意图。尾巴上担责</text>
+<rect class="y" x="16" y="66" width="368" height="176" rx="8"/>
+<text class="on" x="32" y="98">头 · 开口之前</text>
+<text class="ons" x="32" y="122">先立一个假设，错了也行</text>
+<text class="ons" x="32" y="144">用自己的话写清楚</text>
+<text class="ons" x="32" y="166">目标、边界、非目标</text>
+<text class="ons" x="32" y="188">怎样算做完</text>
+<text class="ons" x="32" y="210">防的是意图债</text>
+<path class="l" d="M200 248 V278" marker-end="url(#mk-ct3)"/>
+<text class="s" x="214" y="270">交给 Agent</text>
+<rect class="box" x="16" y="284" width="368" height="154" rx="8"/>
+<text class="t" x="32" y="316">中 · Agent 执行</text>
+<text class="s" x="32" y="340">工具循环，填上没说的空</text>
+<text class="s" x="32" y="362">交回来，看着像做完了</text>
+<text class="s" x="32" y="384">含糊时，人会先反问</text>
+<text class="s" x="32" y="406">Agent 会直接脑补完</text>
+<path class="l" d="M200 444 V474" marker-end="url(#mk-ct3)"/>
+<text class="s" x="214" y="466">交回给人</text>
+<rect class="y" x="16" y="480" width="368" height="176" rx="8"/>
+<text class="on" x="32" y="512">尾 · 收工之后</text>
+<text class="ons" x="32" y="536">对证据，对上自己的假设</text>
+<text class="ons" x="32" y="558">问清没证明什么</text>
+<text class="ons" x="32" y="580">产出超过审核，是编排税</text>
+<text class="ons" x="32" y="602">慢下来，或收紧门禁</text>
+<text class="ons" x="32" y="624">防的是理解债</text>
+<rect class="box dash" x="16" y="672" width="368" height="154" rx="8"/>
+<text class="t" x="32" y="704">留给人的判断</text>
+<text class="s" x="32" y="728">检测可以更多交给模型</text>
+<text class="s" x="32" y="750">做什么，值不值得</text>
+<text class="s" x="32" y="772">影响谁，愿意牺牲什么</text>
+<text class="s" x="32" y="794">最终担责留在人这里</text>
+</svg>
+<figcaption>黄底是人待着的两头。开口前先立假设，并把目标、边界、非目标和验收写成自己的话，免得欠下意图债。中间是 Agent 执行。收工后对证据、管住编排税，免得理解债堆上来。虚线是留给人的判断。</figcaption>
+</figure>
+
+<h2>立刻能用的最小清单</h2>
+<p>不必把上面每条都变成仪式。我给自己留这几条，下一次开会话就能用。</p>
+<ul>
+<li>问之前，先写一行自己的预期。错了没关系，用来对照它的答案，免得被漂亮稿子锚定。</li>
+<li>跑完，先写一行「它没检查到的地方」。再决定还信不信那份摘要。</li>
+<li>每周留一点时间，不靠 Agent，亲手写一段，或亲手排一次障。这是手感校准，不是表态。他另外建议每月记一笔：哪些事已经不亲手做了，哪些可以接受放开。</li>
+<li>凡是自己不愿意署名的东西，绝不发出去。排版精致、语气自信，已经不能当质量信号。哪次没达标，把原因写进配置、hook 或测试。品味要靠这个复利，不是靠记得下次小心。</li>
+</ul>
+<p>原文：<a href="https://x.com/addyosmani/status/2117512471930167377">Critical thinking when agents do the work</a>，Addy Osmani（<a href="https://x.com/addyosmani">@addyosmani</a>），2026-11-03。</p>
+<p class="pager"><a href="/thoughts">All notes</a></p>
+</main>
+<footer><p>© 2026 Zhang Lei</p></footer>
+</div>
+<script src="/nav.js"></script>
+</body>
+</html>
