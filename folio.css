@@ -87,8 +87,7 @@ h1,h2,h3 { font-weight: 375; letter-spacing: -.038em; line-height: 1; }
   text-decoration: none;
 }
 .brand img { object-fit: contain; transform-origin: 55% 90%; transition: transform .24s ease; }
-.brand:hover img { transform: rotate(-13deg); }
-[data-theme="dark"] .brand img, .signoff img { filter: invert(1) brightness(1.13); }
+.brand:hover img { transform: rotate(11deg); }
 #contents { display: grid; justify-items: start; gap: 11px; font: 425 19px/1.26 var(--serif); }
 #contents a, .email a, .signoff a, .more { position: relative; text-decoration: none; }
 #contents a::after, .email a::after, .signoff a:not(.brand)::after, .more::after {

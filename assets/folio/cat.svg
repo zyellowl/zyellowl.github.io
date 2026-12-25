@@ -1,8 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 62" fill="#242321">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 72" fill="#282320">
   <title>Jojoo</title>
-  <g transform="translate(2 2) rotate(-8 32 30)">
-    <path d="M9 3Q17 6 24 12Q32 10 40 12Q48 5 55 3L56 22Q60 26 63 33L57 35L62 39Q53 56 32 56Q11 56 2 39L7 35L1 33Q4 26 8 22Z"/>
-    <path fill="#f8f5ee" d="M14 31C16 22 27 22 30 31C27 39 16 39 14 31ZM37 31C40 22 51 22 53 31C51 39 40 39 37 31Z"/>
-    <path d="M23.5 22Q28 30.5 23.5 39Q19 30.5 23.5 22ZM46.5 22Q51 30.5 46.5 39Q42 30.5 46.5 22Z"/>
+  <defs>
+    <path id="face" d="M-29 -5Q-32 -15 -30 -28Q-29.2 -32 -25.6 -30Q-19.3 -26.5 -12.3 -19.1Q-1 -22.3 12.3 -19.1Q19.4 -26.8 26.1 -30.1Q29.3 -31.9 30 -28Q32 -15 29 -5C38 7 35 16 23 23C12 29.5 -11 30 -23 23C-35 16 -38 7 -29 -5Z"/>
+    <clipPath id="fur"><use href="#face"/></clipPath>
+    <g id="eye">
+      <circle r="7.35"/>
+      <circle r="5.9" fill="#f6c669"/>
+      <ellipse cy="-1" rx="5.1" ry="5.8"/>
+      <circle cx="-1.9" cy="-3" r="1.58" fill="#fffbef"/>
+    </g>
+  </defs>
+  <g transform="translate(40 38) rotate(-11)">
+    <use href="#face" fill="#f5a74e"/>
+    <g clip-path="url(#fur)">
+      <path fill="#ae4e1c" d="M-3 -22Q-3 -13 -.9 -6.7Q-.3 -4.6 .6 -6.6Q3 -13 3 -22ZM-12.5 -21Q-10.5 -12 -7 -9Q-6 -8 -6.2 -10L-7.6 -22ZM12.5 -21Q10.5 -12 7 -9Q6 -8 6.2 -10L7.6 -22Z"/>
+      <path fill="#ae4e1c" d="M-35 2Q-28 5 -23 5Q-26 1 -34 -4ZM-36 6Q-28 11 -19.5 12Q-27 15 -36 13ZM35 2Q28 5 23 5Q26 1 34 -4ZM36 6Q28 11 19.5 12Q27 15 36 13Z"/>
+      <path fill="#fffbef" d="M-34 16C-23 20 -17 20 -10 16C-4.5 13 -3 7 0 -1C2 8 6 12 13 14C20 16 28 17 34 13V34H-34Z"/>
+    </g>
+    <path fill="#f58d77" d="M-26 -10Q-28 -17 -26.8 -25Q-21 -22 -16.8 -17Q-21 -15.8 -26 -10ZM26 -10Q28 -17 26.8 -25Q21 -22 16.8 -17Q21 -15.8 26 -10Z"/>
+    <use href="#face" fill="none" stroke="#282320" stroke-width="4" stroke-linejoin="round"/>
+    <use href="#eye" x="-12.6" y="4"/>
+    <use href="#eye" x="12.6" y="4"/>
+    <path fill="none" stroke="#282320" stroke-width="2.25" stroke-linecap="round" d="M0 16.3V18.2Q-2.1 21.6 -6.1 20M0 18.2Q2.1 21.6 6.1 20"/>
+    <path fill="#f08a87" stroke="#542c27" stroke-width="1.65" d="M-4.35 12.9C-4.35 11 4.35 11 4.35 12.9Q4.35 14 1.4 16.6Q0 17.8 -1.4 16.6Q-4.35 14 -4.35 12.9Z"/>
   </g>
 </svg>
