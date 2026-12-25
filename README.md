@@ -5,7 +5,7 @@
 ## Current edition
 
 - `index.html` is the cover and includes the selected projects, writing links, and side projects.
-- `folio.css`, `folio.js`, and `assets/folio/` supply the layout, interactions, fonts, and artwork. The typography and paper design take inspiration from [exe.dev](https://exe.dev/). The illustrations and bird mark were made for jojoo.
+- `folio.css`, `folio.js`, and `assets/folio/` supply the layout, interactions, fonts, and artwork. The typography and paper design take inspiration from [exe.dev](https://exe.dev/). The illustrations and cat mark were made for jojoo.
 - [Work](work/), [Resume](resume/), [Blog](blog/), [Thoughts](thoughts/), and [Products](products/) have their own HTML pages. Keep list and cover links in sync when publishing new writing.
 - `theme.js` supports both editions. Source Serif 4 and Courier Prime are distributed with their SIL Open Font License files in `assets/folio/`.
 
