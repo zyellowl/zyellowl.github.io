@@ -1,15 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 62" fill="#242321">
   <title>Jojoo</title>
-  <g fill="#242321">
-    <path d="M6 17C5 12 5 6 6 2.8Q6.5 1 8.4 2Q14 4 18 8Q24 6.7 30 8Q34 4 39.6 2Q41.5 1 42 2.8C43 6 43 12 42 17C44.2 20 45 23 45 26C45 35.5 36 41 24 41S3 35.5 3 26Q3 21 6 17Z"/>
-    <path d="M1.2 24 8 25.7M1.8 31.8 8 30M46.8 24 40 25.7M46.2 31.8 40 30" fill="none" stroke="#242321" stroke-width="2.2" stroke-linecap="round"/>
-    <g fill="#fff">
-      <ellipse cx="15.3" cy="22.5" rx="5.2" ry="5.6"/>
-      <ellipse cx="32.7" cy="22.5" rx="5.2" ry="5.6"/>
-      <path d="M21.8 28.1Q21 27 22.5 27H25.5Q27 27 26.2 28.1L24 30.4Z"/>
-      <path d="M19 31.3Q21.2 34.3 24 30.2Q26.8 34.3 29 31.3" stroke="#fff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    </g>
-    <ellipse cx="16.6" cy="22.7" rx="2.55" ry="3.65"/>
-    <ellipse cx="34" cy="22.7" rx="2.55" ry="3.65"/>
+  <g transform="translate(2 2) rotate(-8 32 30)">
+    <path d="M9 3Q17 6 24 12Q32 10 40 12Q48 5 55 3L56 22Q60 26 63 33L57 35L62 39Q53 56 32 56Q11 56 2 39L7 35L1 33Q4 26 8 22Z"/>
+    <path fill="#f8f5ee" d="M14 31C16 22 27 22 30 31C27 39 16 39 14 31ZM37 31C40 22 51 22 53 31C51 39 40 39 37 31Z"/>
+    <path d="M23.5 22Q28 30.5 23.5 39Q19 30.5 23.5 22ZM46.5 22Q51 30.5 46.5 39Q42 30.5 46.5 22Z"/>
   </g>
 </svg>
