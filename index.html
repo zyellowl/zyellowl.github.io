@@ -3,57 +3,184 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zhang Lei</title>
-  <meta name="description" content="Zhang Lei, an AI agent engineer. At Ant Group: insurance cameras, realtime voice, and the Dabao loop.">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <title>Zhang Lei — AI Agent Engineer</title>
+  <meta name="description" content="Zhang Lei’s work on real-time voice and vision, technical writing, side projects and games.">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body class="stage">
-<a class="skip" href="#card-0">Skip</a>
-<nav class="mini stage-minimap" aria-label="Sections">
-  <a href="#card-0" aria-label="Work"></a>
-  <a href="#card-1" aria-label="Resume"></a>
-  <a href="#card-2" aria-label="Blog"></a>
-  <a href="#card-3" aria-label="Thoughts"></a>
-  <a href="#card-4" aria-label="Products"></a>
-  <a href="#card-5" aria-label="Games"></a>
-  <a href="#card-6" aria-label="Contact"></a>
-</nav>
-<div class="plus" id="plus" hidden aria-hidden="true">+</div>
-<div class="stage-view" id="view">
-<div class="zoom" id="zoom">
-<div class="rail" id="rail">
-  <div class="disc-slot" id="disc" aria-hidden="true">
-    <div class="disc drift"><span>+</span></div>
-  </div>
-  <a class="card" id="card-0" href="/work/">
-    <h1 class="giant">Work</h1>
-  </a>
-  <a class="card" id="card-1" href="/resume/">
-    <span class="giant">Resume</span>
-  </a>
-  <a class="card" id="card-2" href="/blog">
-    <span class="giant">Blog</span>
-  </a>
-  <a class="card" id="card-3" href="/thoughts">
-    <span class="giant">Thoughts</span>
-  </a>
-  <a class="card" id="card-4" href="/products">
-    <span class="giant">Products</span>
-  </a>
-  <a class="card" id="card-5" href="/game/">
-    <span class="giant">Games</span>
-  </a>
-  <a class="card" id="card-6" href="mailto:wsejoy@gmail.com">
-    <span class="giant">Contact</span>
-  </a>
-</div>
-</div>
-</div>
-<script src="/stage.js"></script>
+<body class="home">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/" aria-current="page">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<main id="content">
+  <section class="cover bound" aria-labelledby="title">
+    <h1 id="title">Zhang Lei,<br>AI Agent<br>Engineer.</h1>
+    <div class="intro">
+      <p>At Ant Group, I build agents that see and talk in real time.</p>
+      <a class="button" href="/work/">Explore my work <span aria-hidden="true">↗</span></a>
+      <span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span>
+    </div>
+  </section>
+  <div class="sea" aria-hidden="true"><img src="/assets/folio/swell.webp" width="1902" height="827" alt="" fetchpriority="high"></div>
+
+  <section class="chapter" id="work" aria-labelledby="work-title">
+    <div class="leaf">
+      <h2 id="work-title">Selected<br>work.</h2>
+      <p>How do you get an agent to stop talking the moment you cut in?</p>
+      <ul lang="zh-CN">
+        <li><a href="/work/case-01/">蚁小保 · 实时音视频</a></li>
+        <li><a href="/work/case-02/">大保 Harness · 评测与修复</a></li>
+        <li><a href="/work/case-03/">数据工厂 · 样本与回流</a></li>
+      </ul>
+      <a href="/work/" class="more">All work ↗</a>
+    </div>
+    <div class="screen" data-switch>
+      <div class="switch" role="group" aria-label="Voice and video diagrams">
+        <button aria-pressed="true" aria-controls="voice">Voice</button>
+        <button aria-pressed="false" aria-controls="camera">Camera</button>
+        <span>蚁小保</span>
+      </div>
+      <div id="voice">
+        <div class="scope">
+          <div class="label">Full duplex</div>
+          <svg viewBox="0 0 400 158" role="img" aria-label="Speech overlaps with the agent’s reply. Playback stops when the user interrupts.">
+            <path class="gridline" d="M0 49H400M0 120H400M100 20V142M200 20V142M300 20V142"/>
+            <text y="15">USER</text><text y="89">AGENT</text>
+            <path class="waveform" data-wave="user" stroke="#c3e0cd"/>
+            <path class="waveform" data-wave="agent" stroke="#c6dcf4"/>
+            <path d="M249 20V146" stroke="#fa9a37" stroke-dasharray="3 4"/>
+            <text x="258" y="15" class="marker">INTERRUPT</text>
+          </svg>
+          <div class="chain"><span>VAD / ASR</span>→<span>Agent</span>→<span>TTS</span></div>
+        </div>
+        <a class="readout" href="/work/case-01/" lang="zh-CN">用户插话时，如何打断播报？<span>↗</span></a>
+      </div>
+      <div id="camera" hidden>
+        <div class="scope">
+          <div class="label">Video context</div>
+          <svg viewBox="0 0 400 158" role="img" aria-label="Video frames are selected during a speech segment and combined with its transcript.">
+            <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#bfdfc7"/></pattern></defs>
+            <text y="15">FRAMES</text><text x="105" y="15" class="marker">SPEECH WINDOW</text>
+            <path class="gridline" d="M0 120H400M0 32h42v40H0zM50 32h42v40H50zM300 32h42v40H300zM350 32h42v40H350z"/>
+            <path fill="url(#hatch)" d="M100 32h42v40h-42zM150 32h42v40h-42zM200 32h42v40h-42zM250 32h42v40h-42z"/>
+            <path d="M96 20V146M296 20V146" stroke="#fa9a37" stroke-dasharray="3 4"/>
+            <path class="waveform" data-wave="video" stroke="#c3e0cd"/>
+          </svg>
+          <div class="chain"><span>Frames</span>+<span>Text</span>→<span>Model</span></div>
+        </div>
+        <a class="readout" href="/work/case-01/" lang="zh-CN">怎样把这一轮说的和看到的连起来？<span>↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="print clouds" aria-hidden="true"></div>
+  <section class="chapter" id="writing" aria-labelledby="writing-title">
+    <div class="leaf">
+      <h2 id="writing-title">Notes from<br>the field.</h2>
+      <p>What I’m reading, what I’m trying, and where I got stuck.</p>
+      <ul>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/thoughts/">Thoughts</a></li>
+      </ul>
+    </div>
+    <div class="screen" data-switch>
+      <div class="switch" role="group" aria-label="Writing">
+        <button aria-pressed="true" aria-controls="thoughts">Thoughts</button>
+        <button aria-pressed="false" aria-controls="blog">Blog</button>
+        <span>Latest</span>
+      </div>
+      <div id="thoughts" class="entries" lang="zh-CN">
+            <a href="/thoughts/2026-12-03-critical-thinking-with-agents/"><time datetime="2026-12-03">2026-12-03</time>Agent 干活时，判断留在自己手里</a>
+            <a href="/thoughts/2026-12-03-multi-agent-orchestrator-production/"><time datetime="2026-12-03">2026-12-03</time>多 Agent 编排器落地笔记（下）：驱动、隔离、门禁与沙箱</a>
+            <a href="/thoughts/2026-12-02-multi-agent-orchestrator-practice/"><time datetime="2026-12-02">2026-12-02</time>多 Agent 编排器落地笔记：拆解与工程取舍</a>
+      </div>
+      <div id="blog" class="entries" lang="zh-CN" hidden>
+            <a href="/blog/2026-11-25-super-agent-1-yuanwen/"><time datetime="2026-11-25">2026-11-25</time>Super-agent 设计（一）：逐节读原文</a>
+            <a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia/"><time datetime="2026-11-25">2026-11-25</time>Super-agent 设计（二）：套到开放框架上</a>
+            <a href="/blog/2026-11-25-super-agent-3-shixian-lujing/"><time datetime="2026-11-25">2026-11-25</time>Super-agent 设计（三）：开放框架怎么做</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="print beacon" aria-hidden="true"></div>
+  <section class="chapter" id="products" aria-labelledby="products-title">
+    <div class="leaf">
+      <h2 id="products-title">After<br>hours.</h2>
+      <p>A savings jar, a nature journal, and an arcade for rainy days.</p>
+      <ul>
+        <li><a href="/products/">Personal products</a></li>
+        <li><a href="/game/">Games</a></li>
+      </ul>
+    </div>
+    <div class="screen" data-switch>
+      <div class="switch" role="group" aria-label="Side projects">
+        <button aria-pressed="true" aria-controls="games">Games</button>
+        <button aria-pressed="false" aria-controls="apps">Products</button>
+      </div>
+      <div id="games">
+        <div class="orbit">
+          <svg viewBox="0 0 400 220" role="img" aria-label="A ringed planet and its moons">
+            <defs>
+              <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V4" stroke="#b9cfed" stroke-width="1.4"/></pattern>
+            </defs>
+            <g fill="none" transform="rotate(-19 200 110)">
+              <ellipse cx="200" cy="110" rx="149" ry="34" stroke="#bdcedc" stroke-width="1"/>
+              <ellipse cx="200" cy="110" rx="137" ry="30" stroke="#ae7262" stroke-width="6"/>
+              <circle cx="200" cy="110" r="70" fill="#121111" stroke="#b9cfed"/>
+              <circle cx="200" cy="110" r="70" fill="url(#shade)"/>
+              <path d="M163 51a70 70 0 1 0 96 96q-96 43-96-96" fill="#b9cfed"/>
+              <path d="M51 110a149 34 0 0 0 298 0" stroke="#bdcedc"/>
+              <path d="M63 110a137 30 0 0 0 274 0" stroke="#f89e50" stroke-width="6"/>
+              <path d="M74 110a126 26 0 0 0 252 0" stroke="#141313" stroke-width="2"/>
+            </g>
+            <g fill="#f2ede5">
+              <circle cx="66" cy="78" r="7"/><circle cx="323" cy="155" r="4"/>
+              <path d="M55 30h3v3h-3zM354 86h3v3h-3zM255 190h3v3h-3zM94 182h3v3h-3zM110 61h2v2h-2zM283 41h2v2h-2zM367 185h2v2h-2z"/>
+              <path stroke="currentColor" d="M91 96h14m-7-7v14m188 38h12m-6-6v12m-25-112h10m-5-5v10"/>
+            </g>
+          </svg>
+        </div>
+        <a class="readout" href="/game/planets/" lang="zh-CN">星球比大小 · 开始游戏 <span>↗</span></a>
+      </div>
+      <div id="apps" class="entries" lang="zh-CN" hidden>
+        <a href="/products/biechila/"><small>WeChat</small>别吃啦</a>
+        <a href="/products/#savings"><small>iOS / Web</small>存钱罐</a>
+        <a href="/products/#nature"><small>iOS / Web</small>相遇万物</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="print voyage" aria-hidden="true"></div>
+  <footer class="bound" id="contact">
+    <div>
+      <h2>Get in<br>touch.</h2>
+      <a class="button" href="mailto:wsejoy@gmail.com">Write to me <span aria-hidden="true">↗</span></a>
+      <span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span>
+    </div>
+    <div class="signoff">
+      <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+      <a href="/work/">Work</a><a href="/resume/">Resume</a>
+      <a href="/blog/">Blog</a><a href="/thoughts/">Thoughts</a>
+      <a href="/products/">Products</a><a href="/game/">Games</a>
+    </div>
+    <div class="fine"><span>© 2026 Zhang Lei</span><a href="/classic/" lang="zh-CN">旧版网站 ↗</a><a href="#content">Back to top ↑</a></div>
+  </footer>
+</main>
 </body>
 </html>

@@ -1,34 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Super-agent 设计（一）：逐节读原文 — Zhang Lei</title>
   <meta name="description" content="DeepSeek Harness 的 Super-agent 长文逐节解读，附 ELI5">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2026-11-25-super-agent-1-yuanwen/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2026-11-25">Nov 25, 2026</time></p>
 <h1>Super-agent 设计（一）：逐节读原文</h1>
 <p class="quiet tags">Super-agent、DeepSeek Harness、调度、ELI5</p>
-<p class="quiet">系列共三篇：<strong>① 逐节读原文 + ELI5</strong> · <a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia">② 套到开放框架上</a> · <a href="/blog/2026-11-25-super-agent-3-shixian-lujing">③ 开放框架怎么做</a></p>
+<p class="quiet">系列共三篇：<strong>① 逐节读原文 + ELI5</strong> · <a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia/">② 套到开放框架上</a> · <a href="/blog/2026-11-25-super-agent-3-shixian-lujing/">③ 开放框架怎么做</a></p>
 <figure>
 <img src="/blog-assets/dsh-superagent/00-cover.jpg" alt="Exploring Super-agent Design 封面" loading="lazy">
 <figcaption>原文封面（图源：DeepSeek Harness 原文）</figcaption>
@@ -216,10 +222,9 @@
 <p>店里还有一位值班经理不停地转：谁的锅冒烟了、谁站着发呆了，他都去管。这是 Watchdog。</p>
 
 <p>原文：<a href="https://x.com/DeepSeekHarness/status/2116857257245987236">Exploring Super-agent Design: Towards a More Autonomous Agent System</a>，DeepSeek Harness，2026 年 11 月 1 日。原型代码：<a href="https://github.com/deepseek-ai/dsh-superagent-prototype">deepseek-ai/dsh-superagent-prototype</a>。引用与配图来自原文，中文为我的转述。</p>
-<p class="pager"><a href="/blog">All posts</a><a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia">下一篇：② 套到开放框架上</a></p>
+<p class="pager"><a href="/blog/">All posts</a><a href="/blog/2026-11-25-super-agent-2-kaifang-kuangjia/">下一篇：② 套到开放框架上</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2026-11-25-super-agent-1-yuanwen/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

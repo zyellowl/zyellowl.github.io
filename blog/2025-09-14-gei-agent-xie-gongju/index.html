@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>给 Agent 写好用的工具 — Zhang Lei</title>
   <meta name="description" content="给 Agent 写好用的工具">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2025-09-14-gei-agent-xie-gongju/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2025-09-14">Sep 14, 2025</time></p>
 <h1>给 Agent 写好用的工具</h1>
 <p class="quiet tags">工具设计、评测、Agent</p>
@@ -39,10 +45,9 @@
 <blockquote><p>因为解决任务的正确路径可能不止一条，所以要尽量避免过度指定或对某种特定策略产生过拟合（overfitting）。</p></blockquote>
 <p>他们还建议，除了顶层准确率，把单个工具调用和任务的总运行时长、工具调用总数、token 消耗总量以及工具错误也收集起来。顶层准确率当然要，但如果我们把“必须调用某几个工具、按某个顺序”写死，评测会惩罚一条同样能答对、只是路径不同的路。工具调用次数、耗时、token、错误，这些更能暴露工具是不是难用。数据工厂里已经有评测挖掘平台，我希望以后这些过程指标能一起跑出来，不必等一次完整的人工事实率才知道工具改坏了。眼下还做不到这么快。能改的地方，我先把工具返回值写刻薄一点：该回状态的回状态，该回数据的再回数据，标识符能翻译成人能读懂的名字就翻译。等评测节奏跟上了，再回头看这些改动到底有没有把路径走顺。</p>
 <p>Original: <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents — with agents</a> by Anthropic 工程团队. Chinese translation by Baoyu <a href="https://baoyu.io/translations/writing-tools-for-agents">https://baoyu.io/translations/writing-tools-for-agents</a>. Quotes are from Baoyu's translation.</p>
-<p class="pager"><a href="/blog">All posts</a></p>
+<p class="pager"><a href="/blog/">All posts</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2025-09-14-gei-agent-xie-gongju/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>长跑任务怎么交接 — Zhang Lei</title>
   <meta name="description" content="长跑任务怎么交接">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2025-11-30-chang-pao-ren-wu-jiao-jie/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2025-11-30">Nov 30, 2025</time></p>
 <h1>长跑任务怎么交接</h1>
 <p class="quiet tags">Harness、自迭代、Agent</p>
@@ -40,10 +46,9 @@
 <blockquote><p>Claude 倾向于在没有进行适当测试的情况下就将功能标记为“完成”。</p></blockquote>
 <p>单元测试通过和端到端能用，中间差很远。他们后来明确要求用浏览器把流程走一遍。我们对应的是沙箱里按生产标准复现，再加上评测。缺的是，有些对话问题很难用一条自动测试表达，尤其是事实率和口径。这类问题我还不主张全交给自动修复，先分级，简单的走自动，含糊的留给人。</p>
 <p>Original: <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a> by Anthropic 工程团队. Chinese translation by Baoyu <a href="https://baoyu.io/translations/effective-harnesses-for-long-running-agents">https://baoyu.io/translations/effective-harnesses-for-long-running-agents</a>. Quotes are from Baoyu's translation.</p>
-<p class="pager"><a href="/blog">All posts</a></p>
+<p class="pager"><a href="/blog/">All posts</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2025-11-30-chang-pao-ren-wu-jiao-jie/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

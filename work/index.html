@@ -1,39 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work — Zhang Lei</title>
   <meta name="description" content="Projects by Zhang Lei.">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="wrap index-list" id="content">
-<p class="piece"><a href="/work/case-01">蚁小保</a><time datetime="2024">2024</time></p>
-<p class="piece"><a href="/work/case-02">大保 Harness</a><time datetime="2024">2024</time></p>
-<p class="piece"><a href="/work/case-03">数据工厂</a><time datetime="2024">2024</time></p>
-<p class="piece"><a href="/work/case-04">京东领航者</a><time datetime="2023">2023</time></p>
-<p class="piece"><a href="/work/case-05">京东金融首页 Feed</a><time datetime="2021">2021</time></p>
-<p class="piece"><a href="/work/case-06">京东金融智能问答</a><time datetime="2021">2021</time></p>
-<p class="piece"><a href="/work/case-07">在线商城与异常检测</a><time datetime="2020">2020</time></p>
-<p class="piece"><a href="/work/case-08">信贷基础服务平台</a><time datetime="2017">2017</time></p>
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/" aria-current="page">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/work/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="catalog" id="content">
+<h1>Work</h1>
+<p class="piece"><a href="/work/case-01/">蚁小保</a><time datetime="2024">2024</time></p>
+<p class="piece"><a href="/work/case-02/">大保 Harness</a><time datetime="2024">2024</time></p>
+<p class="piece"><a href="/work/case-03/">数据工厂</a><time datetime="2024">2024</time></p>
+<p class="piece"><a href="/work/case-04/">京东领航者</a><time datetime="2023">2023</time></p>
+<p class="piece"><a href="/work/case-05/">京东金融首页 Feed</a><time datetime="2021">2021</time></p>
+<p class="piece"><a href="/work/case-06/">京东金融智能问答</a><time datetime="2021">2021</time></p>
+<p class="piece"><a href="/work/case-07/">在线商城与异常检测</a><time datetime="2020">2020</time></p>
+<p class="piece"><a href="/work/case-08/">信贷基础服务平台</a><time datetime="2017">2017</time></p>
 <p class="quiet">Email <a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><br>Phone <a href="tel:+8613121000112">13121000112</a><br>WeChat wsejoy</p>
 </main>
-<script src="/nav.js"></script>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/work/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
+</div>
 </body>
 </html>

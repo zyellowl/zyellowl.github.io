@@ -5,30 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Not found — Zhang Lei</title>
   <meta name="description" content="This address has no page.">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<header class="top">
-  <a class="name" href="/">Zhang Lei</a>
-  <nav aria-label="Site">
-    <a href="/#work">Work</a>
-    <a href="/blog">Blog</a>
-    <a href="/thoughts">Thoughts</a>
-    <a href="/products">Products</a>
-    <a href="/game/">Games</a>
-    <a href="/#contact">Contact</a>
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/" aria-current="page">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/" lang="zh-CN">旧版</a></div>
   </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
 </header>
-<main id="content">
-<h1>This page doesn’t exist</h1><p><a href="/">Back home</a></p></main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<div class="reading">
+<main class="page" id="content">
+<h1>This page doesn’t exist</h1><p><a href="/">Back home</a></p>
+</main>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
 </body>
 </html>

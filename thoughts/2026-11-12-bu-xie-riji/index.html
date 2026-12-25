@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>不写日记的人，怎么记录自己 — Zhang Lei</title>
   <meta name="description" content="不写日记的人，怎么记录自己">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/">Blog</a>
+    <a href="/thoughts/" aria-current="page">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/thoughts/2026-11-12-bu-xie-riji/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/thoughts/" lang="en">← Thoughts</a>
 <p class="quiet"><time datetime="2026-11-12">Nov 12, 2026</time></p>
 <h1>不写日记的人，怎么记录自己</h1>
 <p class="quiet tags">About Me、me-skill、AI</p>
@@ -50,10 +56,9 @@
 <p>第一，让 AI 在日常对话里记录，比逼自己写日记更能坚持。因为我付出的只是“聊天”这个我本来就在做的事，记录是顺带的。坚持不靠毅力，靠的是不需要毅力。</p>
 <p>第二，多个视角的分歧，比单一的建议有用。一个声音告诉我该怎么做，我很容易照单全收，或者整个否掉。两个声音意见不同，我就得自己想：它们各自看到了什么，我更认哪一边，为什么。真正的判断是在这个时候发生的。</p>
 <p>这个栏目里其他几篇，比如拿奖时那句“对不起大家”，比如替还没定的事焦虑，都是在这样的聊天里冒出来、被记下来、后来又被我自己重新看见的。写成文章，是把它们再想一遍。</p>
-<p class="pager"><a href="/thoughts">All notes</a></p>
+<p class="pager"><a href="/thoughts/">All notes</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/thoughts/2026-11-12-bu-xie-riji/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

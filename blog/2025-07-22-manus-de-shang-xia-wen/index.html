@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manus 的上下文工程 — Zhang Lei</title>
   <meta name="description" content="Manus 的上下文工程">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2025-07-22-manus-de-shang-xia-wen/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2025-07-22">Jul 22, 2025</time></p>
 <h1>Manus 的上下文工程</h1>
 <p class="quiet tags">上下文工程、Agent、工具</p>
@@ -41,10 +47,9 @@
 <p>Peak 把压缩写成可恢复的：丢掉网页正文，但留下 URL；丢掉文档内容，但留下沙箱里的路径。这个我比“摘要写细一点”更信。数据工厂里大结果如果只裁不留路径，过后想核对某一行，只能重新跑。我打算把“落地文件的引用”写成工具返回的标配，而不是哪次窗口又炸了再临时改。</p>
 <p>能不变的前缀就别变，能不进窗口的结果就别进，实在要压缩，得留一条能找回原文的路。这三句够我先改一轮了。</p>
 <p>Original: <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Context Engineering for AI Agents: Lessons from Building Manus</a> by 季逸超 (Peak). Chinese translation by Baoyu <a href="https://baoyu.io/translations/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">https://baoyu.io/translations/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus</a>. Quotes are from Baoyu's translation.</p>
-<p class="pager"><a href="/blog">All posts</a></p>
+<p class="pager"><a href="/blog/">All posts</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2025-07-22-manus-de-shang-xia-wen/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

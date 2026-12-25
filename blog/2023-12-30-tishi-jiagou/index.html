@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>该谈提示架构了 — Zhang Lei</title>
   <meta name="description" content="该谈提示架构了">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2023-12-30-tishi-jiagou/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2023-12-30">Dec 30, 2023</time></p>
 <h1>该谈提示架构了</h1>
 <p class="quiet tags">提示工程、SQL生成、LLM应用</p>
@@ -38,10 +44,9 @@
 <blockquote><p>通过展示理想的推理过程，可以引导模型在面对新问题时模仿这种逻辑思考方式。</p></blockquote>
 <p>思维链在写 SQL 时有用，尤其是多表 Join、字段引用容易绕晕的时候。让模型先说出它打算用哪张表、为什么这样 Join，再落成语句，出了错也比较好查。可推理过程写得再完整，也不等于语句能跑。我们后来把执行反馈接进修正流程，就是因为“想对了”和“跑对了”不是一回事。提示架构如果只停在生成侧，我觉得还少一块。今年这套办法能把准确率拉上来，不表示换一个业务库还能直接套。表结构一变，链接规则和例子都要跟着改，架构得能拆开维护，不能做成一段改不动的长提示词。我也见过一种相反的倾向：什么都拆成组件，主流程反而看不清。我的尺度很实际，一个部件得能单独改、单独验证。Schema Linking 调完，应该能看出送进模型的表是不是对了；思维链调完，应该能看出推理步骤有没有把 Join 说清楚。看不出来的拆，就先不拆。</p>
 <p>Original: <a href="https://towardsdatascience.com/prompt-architecture-bd8a07117dab">Is it Time to Start Talking About Prompt Architecture in LLMs?</a> by Donato Riccio. Chinese translation by Baoyu <a href="https://baoyu.io/translations/prompt-engineering/is-it-time-to-start-talking-about-prompt-architecture-in-llms">https://baoyu.io/translations/prompt-engineering/is-it-time-to-start-talking-about-prompt-architecture-in-llms</a>. Quotes are from Baoyu's translation.</p>
-<p class="pager"><a href="/blog">All posts</a></p>
+<p class="pager"><a href="/blog/">All posts</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2023-12-30-tishi-jiagou/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>

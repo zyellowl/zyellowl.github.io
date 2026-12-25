@@ -1,34 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Super-agent 设计（二）：套到开放框架上 — Zhang Lei</title>
   <meta name="description" content="把 Super-agent 的模块逐个对到我们开放框架的六个模块上">
-  <link rel="icon" href="/assets/favicon-transparent-6LjMKZ8U.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/folio/bird.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/folio/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/folio.css">
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <script src="/folio.js" defer></script>
 </head>
-<body>
+<body class="reader">
 <a class="skip" href="#content">Skip to content</a>
-<div class="wrap">
-<nav class="mini" aria-label="Site">
-  <a href="/" aria-label="Home"></a>
-  <a href="/work/" aria-label="Work"></a>
-  <a href="/resume/" aria-label="Resume"></a>
-  <a href="/blog" aria-label="Blog"></a>
-  <a href="/thoughts" aria-label="Thoughts"></a>
-  <a href="/products" aria-label="Products"></a>
-  <a href="/game/" aria-label="Games"></a>
-</nav>
-<main class="post" id="content">
+<header class="mast">
+  <a class="brand" href="/" aria-label="Jojoo home"><img src="/assets/folio/bird.svg" width="40" height="36" alt="">jojoo</a>
+  <button class="menu" type="button" aria-controls="contents" aria-expanded="false" hidden>Menu</button>
+  <nav id="contents" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/work/">Work</a>
+    <a href="/resume/">Resume</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+    <a href="/thoughts/">Thoughts</a>
+    <a href="/products/">Products</a>
+    <a href="/game/">Games<span aria-hidden="true">↗</span></a>
+    <div class="edition"><a href="/classic/blog/2026-11-25-super-agent-2-kaifang-kuangjia/" lang="zh-CN">旧版</a></div>
+  </nav>
+  <div class="reach"><span class="email"><a href="mailto:wsejoy@gmail.com">wsejoy@gmail.com</a><button class="copy" type="button" aria-label="Copy email address" title="Copy email address" hidden></button></span><a class="button" href="/resume/">View résumé <span aria-hidden="true">↗</span></a></div>
+</header>
+<div class="reading">
+<main class="story" id="content">
+<a class="crumb" href="/blog/" lang="en">← Blog</a>
 <p class="quiet"><time datetime="2026-11-25">Nov 25, 2026</time></p>
 <h1>Super-agent 设计（二）：套到开放框架上</h1>
 <p class="quiet tags">Super-agent、开放框架、调度中心、agent 插件</p>
-<p class="quiet">系列共三篇：<a href="/blog/2026-11-25-super-agent-1-yuanwen">① 逐节读原文 + ELI5</a> · <strong>② 套到开放框架上</strong> · <a href="/blog/2026-11-25-super-agent-3-shixian-lujing">③ 开放框架怎么做</a></p>
+<p class="quiet">系列共三篇：<a href="/blog/2026-11-25-super-agent-1-yuanwen/">① 逐节读原文 + ELI5</a> · <strong>② 套到开放框架上</strong> · <a href="/blog/2026-11-25-super-agent-3-shixian-lujing/">③ 开放框架怎么做</a></p>
 <p>上一篇把原文读完了。这一篇把它一块一块对到我们的开放框架上：哪些我们已经想到一起了，哪些是缺口，哪些根本不适用。</p>
 
 <h2>先说我们的框架是什么</h2>
@@ -118,12 +124,11 @@
 <p><strong>⑤ 行业领域层</strong>原文也没有，它是通用 agent 系统不会有的东西。上面说了它在 Chain of Recall 里的用处；更根本的是字段映射：对方叫 <code>ext_order_id</code> 也没关系，接入时映射到我们的工单定义上，映射积累越多，领域资产越厚。</p>
 
 <h2>顺序</h2>
-<p>我们原来定的上线顺序是：先做 Runtime、插件体系、插件生成器，用我们自己现有的插件把流程跑通；再接第一个外部业务，同时把调度中心做起来；领域层和管理台跟着接入的业务慢慢长出来。读完原文，我只想加一个约束：在接第一个外部业务之前，先用一个远程 agent 插件把“调用 → 异步执行 → 状态回报 → 卡片 → 追问直达”整条链路跑通。这条链路上的每个数据结构，就是以后所有插件的契约。具体怎么分阶段、每阶段交付什么、怎么验收，在<a href="/blog/2026-11-25-super-agent-3-shixian-lujing">下一篇</a>。</p>
+<p>我们原来定的上线顺序是：先做 Runtime、插件体系、插件生成器，用我们自己现有的插件把流程跑通；再接第一个外部业务，同时把调度中心做起来；领域层和管理台跟着接入的业务慢慢长出来。读完原文，我只想加一个约束：在接第一个外部业务之前，先用一个远程 agent 插件把“调用 → 异步执行 → 状态回报 → 卡片 → 追问直达”整条链路跑通。这条链路上的每个数据结构，就是以后所有插件的契约。具体怎么分阶段、每阶段交付什么、怎么验收，在<a href="/blog/2026-11-25-super-agent-3-shixian-lujing/">下一篇</a>。</p>
 <p>原文：<a href="https://x.com/DeepSeekHarness/status/2116857257245987236">Exploring Super-agent Design</a>，DeepSeek Harness。原型代码：<a href="https://github.com/deepseek-ai/dsh-superagent-prototype">deepseek-ai/dsh-superagent-prototype</a>。</p>
-<p class="pager"><a href="/blog/2026-11-25-super-agent-1-yuanwen">上一篇：① 逐节读原文</a><a href="/blog">All posts</a><a href="/blog/2026-11-25-super-agent-3-shixian-lujing">下一篇：③ 开放框架怎么做</a></p>
+<p class="pager"><a href="/blog/2026-11-25-super-agent-1-yuanwen/">上一篇：① 逐节读原文</a><a href="/blog/">All posts</a><a href="/blog/2026-11-25-super-agent-3-shixian-lujing/">下一篇：③ 开放框架怎么做</a></p>
 </main>
-<footer><p>© 2026 Zhang Lei</p></footer>
+<footer class="colophon" lang="en"><a href="/">© 2026 Zhang Lei</a><a href="/classic/blog/2026-11-25-super-agent-2-kaifang-kuangjia/" lang="zh-CN">旧版 ↗</a><a href="#content">Top ↑</a></footer>
 </div>
-<script src="/nav.js"></script>
 </body>
 </html>
